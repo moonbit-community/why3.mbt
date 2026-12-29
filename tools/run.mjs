@@ -262,7 +262,7 @@ function checkProjectHygiene(options) {
 }
 
 function runQuickTests() {
-  run('sh', [join(PROJECT_ROOT, 'tools', 'check_native_runner_asan.sh')]);
+  run('moon', ['run', join(PROJECT_ROOT, 'tools', 'check_native_runner_asan.mbtx')]);
 
   const nodeTests = readdirSync(join(PROJECT_ROOT, 'tools'))
     .filter(name => name.endsWith('.test.mjs'))

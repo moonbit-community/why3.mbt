@@ -1,0 +1,1151 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+}
+----
+
+// SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
+
+///|
+suberror ScriptError {
+  ScriptError(String)
+}
+
+///|
+let ast_files : Array[String] = [
+  "parser/ast_common.mbt", "parser/ast_ident_type.mbt", "parser/ast_term.mbt", "parser/ast_decl.mbt",
+  "parser/ast_expr.mbt", "parser/literal.mbt",
+]
+
+///|
+priv struct DiscoveredEnum {
+  path : String
+  variants : Array[String]
+}
+
+///|
+priv struct Classification {
+  enum_name : String
+  variant : String
+  disposition : String
+  allowed_shapes : Array[String]
+  rejected_shapes : Array[String]
+  classification_stage : String
+  error_kind : String?
+  fixture_id : String
+  rejection_fixture_id : String?
+  lane : String
+}
+
+///|
+fn compare_utf8(left : String, right : String) -> Int32 {
+  let lb = @utf8.encode(left)
+  let rb = @utf8.encode(right)
+  let n = if lb.length() < rb.length() { lb.length() } else { rb.length() }
+  for i in 0..<n {
+    let a = lb[i].to_int()
+    let b = rb[i].to_int()
+    if a != b {
+      return a - b
+    }
+  }
+  lb.length() - rb.length()
+}
+
+///|
+fn is_ident_start(c : UInt16) -> Bool {
+  (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A)
+}
+
+///|
+fn is_upper(c : UInt16) -> Bool {
+  c >= 0x41 && c <= 0x5A
+}
+
+///|
+fn is_ident_cont(c : UInt16) -> Bool {
+  is_ident_start(c) || (c >= 0x30 && c <= 0x39) || c == 0x5F
+}
+
+///|
+fn parse_enum_header(line : String) -> String? {
+  let rest = if line.has_prefix("pub(all) enum ") {
+    line[14:].to_owned()
+  } else if line.has_prefix("pub enum ") {
+    line[9:].to_owned()
+  } else {
+    return None
+  }
+  let mut i = 0
+  while i < rest.length() && rest.code_unit_at(i) == 0x20 {
+    i += 1
+  }
+  if i >= rest.length() || !is_ident_start(rest.code_unit_at(i)) {
+    return None
+  }
+  let start = i
+  while i < rest.length() && is_ident_cont(rest.code_unit_at(i)) {
+    i += 1
+  }
+  let name = rest[start:i].to_owned()
+  let after = rest[i:].trim(chars=" \t\r").to_owned()
+  if after.has_prefix("{") {
+    Some(name)
+  } else {
+    None
+  }
+}
+
+///|
+fn parse_variant_line(line : String) -> String? {
+  let trimmed = line.trim(chars=" \t\r").to_owned()
+  if trimmed.length() == 0 || !is_upper(trimmed.code_unit_at(0)) {
+    return None
+  }
+  let mut i = 0
+  while i < trimmed.length() && is_ident_cont(trimmed.code_unit_at(i)) {
+    i += 1
+  }
+  Some(trimmed[0:i].to_owned())
+}
+
+///|
+async fn discover_variants(
+  project_root : @path.Path,
+) -> Map[String, DiscoveredEnum] {
+  let discovered : Map[String, DiscoveredEnum] = Map([])
+  for rel_path in ast_files {
+    let full_path = project_root.join(@path.Path(rel_path)).to_string()
+    let source = @fs.read_text(full_path)
+    let lines : Array[String] = []
+    for line_view in source.split("\n") {
+      lines.push(line_view.to_owned())
+    }
+    let mut i = 0
+    while i < lines.length() {
+      match parse_enum_header(lines[i]) {
+        Some(enum_name) => {
+          if discovered.contains(enum_name) {
+            raise ScriptError("duplicate public enum \{enum_name}")
+          }
+          let variants : Array[String] = []
+          i += 1
+          while i < lines.length() && !lines[i].has_prefix("}") {
+            match parse_variant_line(lines[i]) {
+              Some(v) => variants.push(v)
+              None => ()
+            }
+            i += 1
+          }
+          if variants.length() == 0 {
+            raise ScriptError("public enum \{enum_name} has no variants")
+          }
+          discovered[enum_name] = { path: rel_path, variants, }
+        }
+        None => ()
+      }
+      i += 1
+    }
+  }
+  discovered
+}
+
+///|
+fn add_classifications(
+  table : Map[String, Classification],
+  enum_name : String,
+  variant_names : String,
+  disposition~ : String = "supported",
+  allowed_shapes : Array[String],
+  rejected_shapes~ : Array[String] = [],
+  classification_stage : String,
+  error_kind~ : String? = None,
+  fixture_id : String,
+  rejection_fixture_id~ : String? = None,
+  lane~ : String? = None,
+) -> Unit raise ScriptError {
+  let effective_lane = match lane {
+    Some(l) => l
+    None => if disposition == "unsupported" { "unsupported" } else { "exact" }
+  }
+  for raw in variant_names.split(" ") {
+    let variant = raw.trim(chars=" \t\r\n").to_owned()
+    if variant == "" {
+      continue
+    }
+    let key = "\{enum_name}.\{variant}"
+    if table.contains(key) {
+      raise ScriptError("duplicate classification \{key}")
+    }
+    table[key] = {
+      enum_name,
+      variant,
+      disposition,
+      allowed_shapes,
+      rejected_shapes,
+      classification_stage,
+      error_kind,
+      fixture_id,
+      rejection_fixture_id,
+      lane: effective_lane,
+    }
+  }
+}
+
+///|
+fn build_classifications() -> Map[String, Classification] raise ScriptError {
+  let t : Map[String, Classification] = Map([])
+  let syntax_shapes = [
+    "All parser-produced shapes; semantic restrictions are carried by the enclosing node.",
+  ]
+
+  add_classifications(
+    t,
+    "Attribute",
+    "Text",
+    disposition="partial",
+    [
+      "Ordinary attributes are preserved as exact Bytes.", "Generated/snapshot attributes allowed by the control-attribute policy.",
+    ],
+    rejected_shapes=[
+      "User attributes matching a known control pattern but absent from the allowlist.",
+    ],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(ControlAttribute)"),
+    "mvp.logic-core",
+    rejection_fixture_id=Some("unsupported.control-attribute"),
+  )
+  add_classifications(
+    t, "Attribute", "Position", syntax_shapes, "parser", "parser.ptree-exact",
+  )
+  add_classifications(
+    t, "QualId", "Qident Qdot", syntax_shapes, "parser", "parser.ptree-exact",
+  )
+
+  add_classifications(
+    t,
+    "Pty",
+    "PTtyvar",
+    disposition="partial",
+    ["Pure-logic type variables generalized at declaration boundaries."],
+    rejected_shapes=["Any residual type variable in a user program routine."],
+    "program-finalize",
+    error_kind=Some("TypeError(PolymorphicProgramRoutine)"),
+    "mvp.logic-polymorphism",
+    rejection_fixture_id=Some("unsupported.polymorphic-program"),
+  )
+  add_classifications(
+    t,
+    "Pty",
+    "PTtyapp",
+    disposition="partial",
+    [
+      "Bool, Int, Real, Unit, or user abstract/alias types in pure logic.", "Monomorphic Bool, Int, Real, or Unit in user programs.",
+    ],
+    rejected_shapes=[
+      "User-visible driver-only range, float, bitvector, map, or string types.",
+    ],
+    "name-resolution",
+    error_kind=Some("UnsupportedFeature(DriverOnlyTheory)"),
+    "mvp.logic-core",
+    rejection_fixture_id=Some("unsupported.driver-only-theory"),
+  )
+  add_classifications(
+    t,
+    "Pty",
+    "PTtuple",
+    disposition="partial",
+    ["The empty tuple used as Unit."],
+    rejected_shapes=["Non-empty user tuple types."],
+    "type-elaboration",
+    error_kind=Some("UnsupportedFeature(TupleType)"),
+    "mvp.unit",
+    rejection_fixture_id=Some("unsupported.tuple"),
+  )
+  add_classifications(
+    t,
+    "Pty",
+    "PTref",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every reference type."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Reference)"),
+    "unsupported.references",
+  )
+  add_classifications(
+    t,
+    "Pty",
+    "PTarrow",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every higher-order function type."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(HigherOrder)"),
+    "unsupported.higher-order",
+  )
+  add_classifications(
+    t,
+    "Pty",
+    "PTscope PTparen",
+    [
+      "Qualified scope lookup and transparent parentheses around an otherwise supported type.",
+    ],
+    "type-elaboration",
+    "mvp.logic-core",
+  )
+  add_classifications(
+    t,
+    "Pty",
+    "PTpure",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Explicit program-type purification."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(TypePurification)"),
+    "unsupported.effects",
+  )
+
+  add_classifications(
+    t,
+    "PatternDesc",
+    "Pwild Pvar Pparen",
+    disposition="partial",
+    [
+      "Simple wildcard or variable binders/result patterns, with transparent parentheses.",
+    ],
+    rejected_shapes=[
+      "Any nested occurrence that forms a destructuring pattern.",
+    ],
+    "pattern-elaboration",
+    error_kind=Some("UnsupportedFeature(DestructuringPattern)"),
+    "mvp.abs",
+    rejection_fixture_id=Some("unsupported.patterns"),
+  )
+  add_classifications(
+    t,
+    "PatternDesc",
+    "Papp Prec Ptuple Pas Por Pcast Pscope Pghost",
+    disposition="unsupported",
+    [],
+    rejected_shapes=[
+      "Every constructor, record, tuple, alias, or-pattern, cast, scoped, or ghost pattern.",
+    ],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(DestructuringPattern)"),
+    "unsupported.patterns",
+  )
+
+  add_classifications(
+    t,
+    "TermDesc",
+    "Ttrue Tfalse Tconst Tident Tidapp Tinfix Tinnfix Tbinop Tbinnop Tnot Tif Tattr Tlet Tcast Tscope",
+    disposition="partial",
+    [
+      "First-order Bool/Int/Real/Unit values and formulas using supported symbols.",
+      "Ordinary byte-preserved attributes and explicit casts between supported expected kinds.",
+    ],
+    rejected_shapes=[
+      "A nested unsupported type, symbol, constant, or control attribute.",
+    ],
+    "term-elaboration",
+    error_kind=Some("UnsupportedFeature(NestedUnsupportedTerm)"),
+    "mvp.logic-core",
+    rejection_fixture_id=Some("unsupported.logic-term"),
+  )
+  add_classifications(
+    t,
+    "TermDesc",
+    "Tquant",
+    disposition="partial",
+    ["Forall and exists with first-order binders and validated triggers."],
+    rejected_shapes=[
+      "Lambda quantifier or unsupported binder/type/trigger shapes.",
+    ],
+    "term-elaboration",
+    error_kind=Some("UnsupportedFeature(Lambda)"),
+    "mvp.logic-quantifiers",
+    rejection_fixture_id=Some("unsupported.lambda"),
+  )
+  add_classifications(
+    t,
+    "TermDesc",
+    "Ttuple",
+    disposition="partial",
+    ["The empty tuple used as Unit."],
+    rejected_shapes=["Every non-empty tuple term."],
+    "term-elaboration",
+    error_kind=Some("UnsupportedFeature(TupleTerm)"),
+    "mvp.unit",
+    rejection_fixture_id=Some("unsupported.tuple"),
+  )
+  add_classifications(
+    t,
+    "TermDesc",
+    "Tasref",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every auto-reference term."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Reference)"),
+    "unsupported.references",
+  )
+  add_classifications(
+    t,
+    "TermDesc",
+    "Tapply",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every higher-order term application."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(HigherOrderApplication)"),
+    "unsupported.higher-order",
+  )
+  add_classifications(
+    t,
+    "TermDesc",
+    "Teps",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user epsilon term."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Epsilon)"),
+    "unsupported.epsilon",
+  )
+  add_classifications(
+    t,
+    "TermDesc",
+    "Tcase Trecord Tupdate",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user case, record, or record-update term."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(AlgebraicData)"),
+    "unsupported.datatypes",
+  )
+  add_classifications(
+    t,
+    "TermDesc",
+    "Tat",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every old/at label term."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(OldAt)"),
+    "unsupported.old-at",
+  )
+
+  add_classifications(
+    t,
+    "TypeDef",
+    "TDalias",
+    ["Parameterized or monomorphic non-recursive aliases."],
+    "declaration-elaboration",
+    "mvp.logic-polymorphism",
+  )
+  add_classifications(
+    t,
+    "TypeDef",
+    "TDrecord",
+    disposition="partial",
+    [
+      "Empty immutable record with Abstract visibility, no invariant, and no witness, representing an abstract type.",
+    ],
+    rejected_shapes=[
+      "Every concrete record, mutable type, invariant, or witness.",
+    ],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(RecordOrInvariant)"),
+    "mvp.logic-polymorphism",
+    rejection_fixture_id=Some("unsupported.datatypes"),
+  )
+  add_classifications(
+    t,
+    "TypeDef",
+    "TDalgebraic",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user algebraic datatype."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Datatype)"),
+    "unsupported.datatypes",
+  )
+  add_classifications(
+    t,
+    "TypeDef",
+    "TDrange TDfloat",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user range or floating-point type."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(DriverOnlyType)"),
+    "unsupported.driver-only-theory",
+  )
+
+  add_classifications(
+    t,
+    "MetaArg",
+    "Mty Mfs Mps Max Mlm Mgl Mval Mstr Mint",
+    disposition="unsupported",
+    [],
+    rejected_shapes=[
+      "All arguments are rejected because user Dmeta is rejected as a whole.",
+    ],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(UserMeta)"),
+    "unsupported.meta",
+  )
+  add_classifications(
+    t,
+    "CloneSubstitution",
+    "CStsym CSfsym CSpsym CSvsym CSxsym CSprop CSaxiom CSlemma CSgoal",
+    disposition="unsupported",
+    [],
+    rejected_shapes=[
+      "All substitutions are rejected because user clone is rejected as a whole.",
+    ],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Clone)"),
+    "unsupported.clone",
+  )
+
+  add_classifications(
+    t,
+    "Decl",
+    "Dtype",
+    disposition="partial",
+    ["Parameterized abstract and alias types described by the TypeDef policy."],
+    rejected_shapes=[
+      "Datatype, record, range, float, mutable, invariant, or witness declarations.",
+    ],
+    "declaration-elaboration",
+    error_kind=Some("UnsupportedFeature(TypeDeclarationShape)"),
+    "mvp.logic-polymorphism",
+    rejection_fixture_id=Some("unsupported.datatypes"),
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dlogic",
+    disposition="partial",
+    [
+      "Non-recursive polymorphic constant, function, and predicate declarations.",
+    ],
+    rejected_shapes=["Recursive or higher-order logic definitions."],
+    "declaration-elaboration",
+    error_kind=Some("UnsupportedFeature(RecursiveOrHigherOrderLogic)"),
+    "mvp.logic-core",
+    rejection_fixture_id=Some("unsupported.recursion"),
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dprop",
+    ["Polymorphic axiom, lemma, and goal formulas."],
+    "declaration-elaboration",
+    "mvp.logic-core",
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dlet",
+    disposition="partial",
+    [
+      "Non-recursive top-level RLnone let routine or abstract val with a pure MVP contract.",
+    ],
+    rejected_shapes=[
+      "let function, val function, lemma routine, ghost/effectful routine, or unsupported body/spec.",
+    ],
+    "program-elaboration",
+    error_kind=Some("UnsupportedFeature(ProgramRoutineShape)"),
+    "mvp.abs",
+    rejection_fixture_id=Some("unsupported.function-kinds"),
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dscope Duseexport Duseimport Dimport",
+    disposition="partial",
+    ["Scopes and same-file/builtin use or use import."],
+    rejected_shapes=["External loadpath or driver-only theory import."],
+    "name-resolution",
+    error_kind=Some("UnsupportedFeature(ExternalOrDriverOnlyImport)"),
+    "mvp.namespace",
+    rejection_fixture_id=Some("unsupported.driver-only-theory"),
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dind",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user inductive/coinductive declaration."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Inductive)"),
+    "unsupported.inductive",
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Drec",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every recursive program declaration."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Recursion)"),
+    "unsupported.recursion",
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dexn",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every exception declaration."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Exception)"),
+    "unsupported.exceptions",
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dmeta",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user meta declaration."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(UserMeta)"),
+    "unsupported.meta",
+  )
+  add_classifications(
+    t,
+    "Decl",
+    "Dcloneexport Dcloneimport",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user clone declaration."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Clone)"),
+    "unsupported.clone",
+  )
+
+  add_classifications(
+    t,
+    "MlwFile",
+    "Modules Decls",
+    [
+      "A single file containing ordered theory/module units or top-level declarations.",
+    ],
+    "file-elaboration",
+    "mvp.multiple-units",
+  )
+
+  add_classifications(
+    t,
+    "ExprDesc",
+    "Etrue Efalse Econst Eident Eidapp Einfix Einnfix Eif Eand Eor Enot Esequence Epure Eidpur Escope Ecast Eattr",
+    disposition="partial",
+    [
+      "Monomorphic Bool/Int/Real/Unit expressions, pure logic/routine operators, and supported sequencing/casts/attributes.",
+    ],
+    rejected_shapes=[
+      "Any nested unsupported symbol, type, constant, effect, or control attribute.",
+    ],
+    "program-elaboration",
+    error_kind=Some("UnsupportedFeature(NestedUnsupportedExpression)"),
+    "mvp.abs",
+    rejection_fixture_id=Some("unsupported.program-expression"),
+  )
+  add_classifications(
+    t,
+    "ExprDesc",
+    "Elet",
+    disposition="partial",
+    ["Simple non-recursive RLnone local value binding."],
+    rejected_shapes=[
+      "Local function/predicate/lemma, ghost binding, or unsupported pattern/effect.",
+    ],
+    "program-elaboration",
+    error_kind=Some("UnsupportedFeature(LocalRoutine)"),
+    "mvp.abs",
+    rejection_fixture_id=Some("unsupported.function-kinds"),
+  )
+  add_classifications(
+    t,
+    "ExprDesc",
+    "Eany",
+    disposition="partial",
+    ["Top-level ordinary RLnone abstract val with pure pre/post contract."],
+    rejected_shapes=[
+      "First-class any expression, val function/predicate/lemma, ghost/effectful contract, or polymorphic user routine.",
+    ],
+    "program-elaboration",
+    error_kind=Some("UnsupportedFeature(AbstractRoutineShape)"),
+    "mvp.routine-call",
+    rejection_fixture_id=Some("unsupported.function-kinds"),
+  )
+  add_classifications(
+    t,
+    "ExprDesc",
+    "Etuple",
+    disposition="partial",
+    ["The empty tuple Unit expression."],
+    rejected_shapes=["Every non-empty tuple expression."],
+    "program-elaboration",
+    error_kind=Some("UnsupportedFeature(TupleExpression)"),
+    "mvp.unit",
+    rejection_fixture_id=Some("unsupported.tuple"),
+  )
+  add_classifications(
+    t,
+    "ExprDesc",
+    "Eassert",
+    disposition="partial",
+    ["Assert and Assume formulas."],
+    rejected_shapes=["Check assertion kind."],
+    "program-elaboration",
+    error_kind=Some("UnsupportedFeature(CheckAssertion)"),
+    "mvp.assert-assume",
+    rejection_fixture_id=Some("unsupported.check"),
+  )
+  add_classifications(
+    t,
+    "ExprDesc",
+    "Eref Easref Eapply Erec Efun Erecord Eupdate Eassign Ewhile Ematch Eabsurd Eraise Eexn Eoptexn Efor Elabel Eghost",
+    disposition="unsupported",
+    [],
+    rejected_shapes=[
+      "Every occurrence; feature kind is refined from the concrete ExprDesc before typing.",
+    ],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(ProgramExpression)"),
+    "unsupported.program-expression",
+  )
+
+  add_classifications(
+    t,
+    "BinaryLogicOp",
+    "DTand DTandAsym DTor DTorAsym DTimplies DTiff",
+    ["First-order formula operands with Why3 ordering/coercion semantics."],
+    "term-elaboration",
+    "mvp.logic-core",
+  )
+  add_classifications(
+    t,
+    "BinaryLogicOp",
+    "DTby DTso",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Proof-control by/so connectives."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(ProofControlConnective)"),
+    "unsupported.logic-term",
+  )
+  add_classifications(
+    t,
+    "Quantifier",
+    "DTforall DTexists",
+    ["First-order quantified formula with validated binders/triggers."],
+    "term-elaboration",
+    "mvp.logic-quantifiers",
+  )
+  add_classifications(
+    t,
+    "Quantifier",
+    "DTlambda",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every lambda."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Lambda)"),
+    "unsupported.lambda",
+  )
+  add_classifications(
+    t,
+    "RoutineKind",
+    "RKnone",
+    ["Ordinary user let/val routine."],
+    "program-elaboration",
+    "mvp.abs",
+  )
+  add_classifications(
+    t,
+    "RoutineKind",
+    "RKlocal RKfunc RKpred RKlemma",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user local/function/predicate/lemma routine kind."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(RoutineKind)"),
+    "unsupported.function-kinds",
+  )
+  add_classifications(
+    t,
+    "AssertionKind",
+    "Assert Assume",
+    ["Program assert or assume."],
+    "program-elaboration",
+    "mvp.assert-assume",
+  )
+  add_classifications(
+    t,
+    "AssertionKind",
+    "Check",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every check assertion."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(CheckAssertion)"),
+    "unsupported.check",
+  )
+  add_classifications(
+    t,
+    "ForDirection",
+    "To DownTo",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every for-loop direction because all loops are rejected."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Loop)"),
+    "unsupported.loops",
+  )
+  add_classifications(
+    t,
+    "Mask",
+    "MaskVisible",
+    ["Visible non-ghost result."],
+    "program-elaboration",
+    "mvp.abs",
+  )
+  add_classifications(
+    t,
+    "Mask",
+    "MaskTuple MaskGhost",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every tuple/ghost result mask."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Ghost)"),
+    "unsupported.ghost",
+  )
+  add_classifications(
+    t,
+    "InductiveSign",
+    "Ind Coind",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every user inductive/coinductive sign."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(Inductive)"),
+    "unsupported.inductive",
+  )
+  add_classifications(
+    t,
+    "PropositionKind",
+    "Plemma Paxiom Pgoal",
+    ["Well-typed pure formula."],
+    "declaration-elaboration",
+    "mvp.logic-core",
+  )
+  add_classifications(
+    t,
+    "Visibility",
+    "Public Abstract",
+    disposition="partial",
+    ["Public alias/abstract type and Abstract empty-record type."],
+    rejected_shapes=["Visibility used with an unsupported type shape."],
+    "declaration-elaboration",
+    error_kind=Some("UnsupportedFeature(TypeVisibilityShape)"),
+    "mvp.logic-polymorphism",
+    rejection_fixture_id=Some("unsupported.datatypes"),
+  )
+  add_classifications(
+    t,
+    "Visibility",
+    "Private",
+    disposition="unsupported",
+    [],
+    rejected_shapes=["Every private user type."],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(PrivateType)"),
+    "unsupported.datatypes",
+  )
+  add_classifications(
+    t,
+    "ModuleKind",
+    "Theory Module",
+    ["Ordered theory or module unit in the single input file."],
+    "file-elaboration",
+    "mvp.multiple-units",
+  )
+
+  add_classifications(
+    t,
+    "IntLiteralKind",
+    "ILitUnk ILitDec ILitHex ILitOct ILitBin",
+    [
+      "Exact arbitrary-precision integer representation; no host floating conversion.",
+    ],
+    "literal-elaboration",
+    "parser.literal-kinds",
+  )
+  add_classifications(
+    t,
+    "RealLiteralKind",
+    "RLitUnk RLitDec RLitHex",
+    ["Exact significand/pow2/pow5 representation; no Double conversion."],
+    "literal-elaboration",
+    "parser.literal-kinds",
+  )
+  add_classifications(
+    t,
+    "Constant",
+    "ConstInt ConstReal",
+    ["Exact Int or Real constant in a supported expected type."],
+    "literal-elaboration",
+    "parser.literal-kinds",
+  )
+  add_classifications(
+    t,
+    "Constant",
+    "ConstStr",
+    disposition="unsupported",
+    [],
+    rejected_shapes=[
+      "Every user string constant; trusted snapshot strings use the decoder schema.",
+    ],
+    "feature-classification",
+    error_kind=Some("UnsupportedFeature(StringLiteral)"),
+    "unsupported.strings",
+  )
+  t
+}
+
+///|
+fn opt_string_json(v : String?) -> Json {
+  match v {
+    Some(s) => Json::string(s)
+    None => Json::null()
+  }
+}
+
+///|
+fn string_array_json(items : Array[String]) -> Json {
+  let out : Array[Json] = []
+  for s in items {
+    out.push(Json::string(s))
+  }
+  Json::array(out)
+}
+
+///|
+async fn find_project_root() -> @path.Path {
+  let start = match @env.current_dir() {
+    Some(dir) => @path.Path(dir)
+    None => @path.Path(".")
+  }
+  let mut current = start
+  for _ in 0..<16 {
+    let marker = current
+      .join(@path.Path("tools/contracts/features-v1.json"))
+      .to_string()
+    if @fs.exists(marker) {
+      return current
+    }
+    let parent = current.dirname()
+    if parent == current {
+      break
+    }
+    current = parent
+  }
+  start
+}
+
+///|
+async fn build_manifest(project_root : @path.Path) -> Json {
+  let discovered = discover_variants(project_root)
+  let classifications = build_classifications()
+  let expected : Map[String, Bool] = Map([])
+  for enum_name, info in discovered {
+    for variant in info.variants {
+      expected["\{enum_name}.\{variant}"] = true
+    }
+  }
+  let missing : Array[String] = []
+  for key, _ in expected {
+    if !classifications.contains(key) {
+      missing.push(key)
+    }
+  }
+  missing.sort_by(compare_utf8)
+  let extra : Array[String] = []
+  for key, _ in classifications {
+    if !expected.contains(key) {
+      extra.push(key)
+    }
+  }
+  extra.sort_by(compare_utf8)
+  if missing.length() > 0 || extra.length() > 0 {
+    let m_json = string_array_json(missing).stringify()
+    let e_json = string_array_json(extra).stringify()
+    raise ScriptError(
+      "classification mismatch; missing=\{m_json} extra=\{e_json}",
+    )
+  }
+
+  let keys : Array[String] = []
+  for key, _ in classifications {
+    keys.push(key)
+  }
+  keys.sort_by(compare_utf8)
+  let variants_json : Array[Json] = []
+  for key in keys {
+    let entry = classifications[key]
+    let source_path = discovered[entry.enum_name].path
+    variants_json.push(
+      Json::object({
+        "enum": Json::string(entry.enum_name),
+        "variant": Json::string(entry.variant),
+        "disposition": Json::string(entry.disposition),
+        "allowedShapes": string_array_json(entry.allowed_shapes),
+        "rejectedShapes": string_array_json(entry.rejected_shapes),
+        "classificationStage": Json::string(entry.classification_stage),
+        "errorKind": opt_string_json(entry.error_kind),
+        "fixtureId": Json::string(entry.fixture_id),
+        "rejectionFixtureId": opt_string_json(entry.rejection_fixture_id),
+        "lane": Json::string(entry.lane),
+        "source": Json::string(source_path),
+      }),
+    )
+  }
+
+  Json::object({
+    "schemaVersion": Json::number(1.0),
+    "why3Version": Json::string("1.7.2"),
+    "why3Commit": Json::string("1343338d3bb1941c0d4f134283bb0790816113c4"),
+    "policy": Json::object({
+      "ordinaryTermAttributes": Json::string(
+        "preserve exact Bytes and source attachment",
+      ),
+      "knownControlDefault": Json::string("reject"),
+      "userDmeta": Json::string(
+        "reject at feature-classification as UnsupportedFeature(UserMeta)",
+      ),
+      "allowedLanes": string_array_json([
+        "exact", "reject", "intentional-divergence", "unsupported",
+      ]),
+    }),
+    "controlAttributes": Json::object({
+      "knownControlPatterns": Json::array([
+        Json::object({
+          "kind": Json::string("prefix"),
+          "bytesUtf8": Json::string("vc:"),
+        }),
+        Json::object({
+          "kind": Json::string("prefix"),
+          "bytesUtf8": Json::string("encoding:"),
+        }),
+        Json::object({
+          "kind": Json::string("prefix"),
+          "bytesUtf8": Json::string("algebraic:"),
+        }),
+        Json::object({
+          "kind": Json::string("prefix"),
+          "bytesUtf8": Json::string("remove_unused:"),
+        }),
+        Json::object({
+          "kind": Json::string("exact"),
+          "bytesUtf8": Json::string("select_alginst_default"),
+        }),
+        Json::object({
+          "kind": Json::string("exact"),
+          "bytesUtf8": Json::string("eliminate_algebraic"),
+        }),
+        Json::object({
+          "kind": Json::string("exact"),
+          "bytesUtf8": Json::string("get_counterexmp"),
+        }),
+      ]),
+      "allowlist": Json::array([
+        Json::object({
+          "bytesUtf8": Json::string("stop_split"),
+          "origins": string_array_json(["Snapshot", "Generated(wp)"]),
+        }),
+      ]),
+      "explicitUserRejects": string_array_json(["vc:sp", "vc:wp"]),
+    }),
+    "parserLanes": Json::array([
+      Json::object({
+        "fixtureId": Json::string("parser.ptree-exact"),
+        "lane": Json::string("exact"),
+      }),
+      Json::object({
+        "fixtureId": Json::string("parser.why3-rejects"),
+        "lane": Json::string("reject"),
+      }),
+      Json::object({
+        "fixtureId": Json::string("parser.module-interface-extension"),
+        "lane": Json::string("intentional-divergence"),
+      }),
+    ]),
+    "variants": Json::array(variants_json),
+  })
+}
+
+///|
+async fn run_script() -> Unit {
+  let raw_args = @env.args()
+  let argv : Array[String] = []
+  for i in 1..<raw_args.length() {
+    argv.push(raw_args[i])
+  }
+  if argv.length() > 2 ||
+    (argv.length() > 0 && argv[0] != "--output" && argv[0] != "--check") ||
+    argv.length() == 1 {
+    raise ScriptError(
+      "usage: generate_feature_manifest.mbtx [--output PATH | --check PATH]",
+    )
+  }
+  let project_root = find_project_root()
+  let rendered = build_manifest(project_root).stringify(indent=2) + "\n"
+  if argv.length() == 0 {
+    @stdio.stdout.text.write(rendered)
+  } else {
+    let target = @path.Path(argv[1]).resolve().to_string() catch {
+        _ => argv[1]
+      }
+    if argv[0] == "--output" {
+      @fs.write_text(target, rendered)
+    } else {
+      let existing = @fs.read_text(target)
+      if existing != rendered {
+        raise ScriptError(
+          "\{argv[1]} does not match the generated feature manifest",
+        )
+      }
+    }
+  }
+}
+
+///|
+fn main {
+  run_script() catch {
+    ScriptError(msg) => {
+      @stdio.stderr.text.write("generate_feature_manifest: \{msg}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+    err => {
+      @stdio.stderr.text.write("generate_feature_manifest: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+}

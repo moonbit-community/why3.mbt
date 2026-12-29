@@ -1,0 +1,232 @@
+----
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+// SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
+
+///|
+suberror CheckError {
+  CheckError(String)
+}
+
+///|
+async fn find_in_path(name : String) -> String? {
+  match @env.get_env_var("PATH") {
+    None => None
+    Some(path_env) => {
+      for dir_view in path_env.split(":") {
+        let dir = dir_view.to_owned()
+        if dir == "" {
+          continue
+        }
+        let candidate = @path.Path(dir).join(@path.Path(name)).to_string()
+        if @fs.exists(candidate) && @fs.can_execute(candidate) {
+          return Some(candidate)
+        }
+      }
+      None
+    }
+  }
+}
+
+///|
+async fn locate_moon_toolchain_root() -> String {
+  let root = match @env.get_env_var("MOON_HOME") {
+    Some(home) if home != "" => home
+    _ =>
+      match find_in_path("moon") {
+        None => raise CheckError("moon is required to locate moonbit.h")
+        Some(moon_exe) => {
+          let resolved = @fs.realpath(moon_exe)
+          @path.Path(resolved).dirname().dirname().to_string()
+        }
+      }
+  }
+  let header = @path.Path(root)
+    .join(@path.Path("include"))
+    .join(@path.Path("moonbit.h"))
+    .to_string()
+  if !@fs.exists(header) {
+    raise CheckError("moonbit.h not found under \{root}/include")
+  }
+  root
+}
+
+///|
+async fn run_checks(asan_dir : String) -> Unit {
+  let moon_toolchain_root = locate_moon_toolchain_root()
+  let cc = match @env.get_env_var("CC") {
+    Some(value) if value != "" => value
+    _ => "cc"
+  }
+  let asan_executable = @path.Path(asan_dir)
+    .join(@path.Path("process-group-asan"))
+    .to_string()
+  let include_flag = "-I\{moon_toolchain_root}/include"
+  let compile_args : Array[String] = [
+    "-std=gnu11", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined",
+    "-fno-omit-frame-pointer", include_flag, "prover/native/process_group.c", "tools/native_runner_asan_harness.c",
+    "-o", asan_executable,
+  ]
+  ignore(@process.run(cc, compile_args, stdout=Inherit, stderr=Inherit))
+
+  let leak_opt = match @async.platform {
+    Linux => "detect_leaks=1:halt_on_error=1"
+    _ => "detect_leaks=0:halt_on_error=1"
+  }
+  ignore(
+    @process.run(
+      asan_executable,
+      ["kill-boundary"],
+      extra_env={ "ASAN_OPTIONS": leak_opt, "UBSAN_OPTIONS": "halt_on_error=1" },
+      stdout=Inherit,
+      stderr=Inherit,
+    ),
+  )
+
+  ignore(
+    @process.run(
+      asan_executable,
+      [],
+      inherit_env=false,
+      extra_env={
+        "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+        "UBSAN_OPTIONS": "halt_on_error=1",
+        "LC_ALL": "C",
+        "WHY3MBT_ASAN_SENTINEL": "retained",
+        "WHY3MBT_INTERNAL_LAUNCH": "1",
+        "WHY3MBT_INTERNAL_EXECUTABLE": "/bin/sh",
+        "WHY3MBT_INTERNAL_ARGC": "2",
+        "WHY3MBT_INTERNAL_ARG_0": "-c",
+        "WHY3MBT_INTERNAL_ARG_1": "test \"$LC_ALL\" = C && test -z \"${WHY3MBT_INTERNAL_LAUNCH+x}\" && test \"$WHY3MBT_ASAN_SENTINEL\" = retained",
+      },
+      stdout=Inherit,
+      stderr=Inherit,
+    ),
+  )
+
+  let descendant_pid_file = @path.Path(asan_dir)
+    .join(@path.Path("descendant.pid"))
+    .to_string()
+  let launcher = @process.spawn_orphan(
+    asan_executable,
+    [],
+    inherit_env=false,
+    extra_env={
+      "ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+      "UBSAN_OPTIONS": "halt_on_error=1",
+      "LC_ALL": "C",
+      "WHY3MBT_INTERNAL_LAUNCH": "1",
+      "WHY3MBT_INTERNAL_EXECUTABLE": "/bin/sh",
+      "WHY3MBT_INTERNAL_ARGC": "2",
+      "WHY3MBT_INTERNAL_ARG_0": "-c",
+      "WHY3MBT_INTERNAL_ARG_1": "sleep 30 & child=$!; printf '%s' \"$child\" > '\{descendant_pid_file}'; wait",
+    },
+    stdout=Inherit,
+    stderr=Inherit,
+  )
+  let mut ready = false
+  for _ in 0..<500 {
+    if @fs.exists(descendant_pid_file) {
+      let size = @fs.file_size(descendant_pid_file) catch { _ => 0L }
+      if size > 0L {
+        ready = true
+        break
+      }
+    }
+    @async.sleep(10)
+  }
+  if !ready {
+    ignore(
+      @process.run(
+        "kill",
+        ["-KILL", launcher.pid.to_string()],
+        stdout=Discard,
+        stderr=Discard,
+        accepted_exit_code=_ => true,
+      ),
+    ) catch {
+      _ => ()
+    }
+    ignore(launcher.wait() catch { _ => 0 })
+    launcher.close()
+    raise CheckError("ASan cancellation launcher did not create its descendant")
+  }
+
+  ignore(
+    @process.run(
+      "kill",
+      ["-TERM", launcher.pid.to_string()],
+      stdout=Inherit,
+      stderr=Inherit,
+    ),
+  )
+  let launcher_status = launcher.wait()
+  launcher.close()
+  if launcher_status != 130 {
+    raise CheckError(
+      "ASan cancellation launcher exited with \{launcher_status}, expected 130",
+    )
+  }
+
+  let descendant_pid = @fs.read_text(descendant_pid_file)
+    .trim(chars=" \t\r\n")
+    .to_owned()
+  if descendant_pid == "" {
+    raise CheckError("ASan cancellation recorded an empty descendant pid")
+  }
+  let still_alive = match @async.platform {
+    Linux => @fs.exists("/proc/\{descendant_pid}")
+    _ => {
+      let probe = @process.run(
+        "kill",
+        ["-0", descendant_pid],
+        stdout=Discard,
+        stderr=Discard,
+        accepted_exit_code=_ => true,
+      )
+      probe.exit_code == 0
+    }
+  }
+  if still_alive {
+    raise CheckError(
+      "ASan cancellation left descendant \{descendant_pid} behind",
+    )
+  }
+}
+
+///|
+fn main {
+  let asan_dir = @fs.tmpdir(prefix="why3-asan-") catch {
+    err => {
+      @stdio.stderr.text.write("check_native_runner_asan: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+  let mut failed : String? = None
+  run_checks(asan_dir) catch {
+    CheckError(msg) => failed = Some(msg)
+    err => failed = Some(err.to_string())
+  }
+  @fs.remove(asan_dir, recursive=true, allow_missing=true) catch {
+    _ => ()
+  }
+  match failed {
+    Some(msg) => {
+      @stdio.stderr.text.write("\{msg}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+    None => ()
+  }
+}

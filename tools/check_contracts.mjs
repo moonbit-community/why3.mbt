@@ -374,34 +374,37 @@ export function checkReferenceEnvironmentLock() {
 }
 
 function runGeneratedChecks(arguments_) {
-  const scripts = [
-    ['tools/why3_reference/generate_feature_manifest.mjs', '--check', 'tools/contracts/features-v1.json'],
+  const moonScripts = [
+    ['tools/why3_reference/generate_feature_manifest.mbtx', '--check', 'tools/contracts/features-v1.json'],
     [
-      'tools/why3_reference/generate_canonical_vectors.mjs',
+      'tools/why3_reference/generate_canonical_vectors.mbtx',
       'schema',
       '--check',
       'tools/contracts/canonical-vectors-v1.json',
     ],
-    ['tools/why3_reference/generate_semantic_profile.mjs', '--check', 'tools/contracts/semantic-profile-v1.json'],
+    ['tools/why3_reference/generate_semantic_profile.mbtx', '--check', 'tools/contracts/semantic-profile-v1.json'],
   ];
+  for (const [script, ...argv] of moonScripts) runChecked('moon', ['run', script, '--', ...argv]);
   if (!arguments_.quick) {
     const driverSource = arguments_.why3Archive === null
       ? ['--why3-root', arguments_.why3Root]
       : ['--why3-archive', arguments_.why3Archive];
-    scripts.push([
-      'tools/why3_reference/generate_pr_corpus.mjs',
-      ...driverSource,
-      '--check',
-      'tools/contracts/pr-corpus-v1.json',
-    ]);
-    scripts.push([
-      'tools/why3_reference/export_driver_inventory.mjs',
-      ...driverSource,
-      '--check',
-      'tools/contracts/driver-closure-v1.json',
-    ]);
+    const nodeScripts = [
+      [
+        'tools/why3_reference/generate_pr_corpus.mjs',
+        ...driverSource,
+        '--check',
+        'tools/contracts/pr-corpus-v1.json',
+      ],
+      [
+        'tools/why3_reference/export_driver_inventory.mjs',
+        ...driverSource,
+        '--check',
+        'tools/contracts/driver-closure-v1.json',
+      ],
+    ];
+    for (const [script, ...argv] of nodeScripts) runChecked(process.execPath, [script, ...argv]);
   }
-  for (const [script, ...argv] of scripts) runChecked(process.execPath, [script, ...argv]);
 }
 
 export function checkAll(arguments_) {

@@ -1,0 +1,171 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+}
+----
+
+// SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
+
+///|
+suberror ScriptError {
+  ScriptError(String)
+}
+
+///|
+let artifacts : Array[(String, String)] = [
+  ("canonical-schema-v2", "tools/contracts/canonical-schema-v2.json"),
+  (
+    "canonical-record-v2-json-schema", "tools/contracts/schema/canonical-record-v2.schema.json",
+  ),
+  ("driver-closure-v1", "tools/contracts/driver-closure-v1.json"),
+  ("features-v1", "tools/contracts/features-v1.json"),
+  ("transform-profile-v1", "tools/contracts/transform-profile-v1.json"),
+  ("z3-static-profile-v1", "prover/z3/z3-static-profile-v1.json"),
+  (
+    "trusted-snapshot-schema-v1", "tools/contracts/trusted-snapshot-schema-v1.json",
+  ),
+]
+
+///|
+fn bytes_to_hex(bytes : Bytes) -> String {
+  let digits = "0123456789abcdef"
+  let buf = StringBuilder(capacity=bytes.length() * 2)
+  for i in 0..<bytes.length() {
+    let b = bytes[i].to_int()
+    buf.write_char(
+      digits.code_unit_at((b >> 4) & 0xF).to_int().unsafe_to_char(),
+    )
+    buf.write_char(digits.code_unit_at(b & 0xF).to_int().unsafe_to_char())
+  }
+  buf.to_string()
+}
+
+///|
+fn sha256_bytes(bytes : Bytes) -> String {
+  bytes_to_hex(@sha256.sum256(bytes[:]))
+}
+
+///|
+fn canonical_sha(value : Json) -> String {
+  let compact = value.stringify() + "\n"
+  sha256_bytes(@utf8.encode(compact))
+}
+
+///|
+async fn find_project_root() -> @path.Path {
+  let start = match @env.current_dir() {
+    Some(dir) => @path.Path(dir)
+    None => @path.Path(".")
+  }
+  let mut current = start
+  for _ in 0..<16 {
+    let marker = current
+      .join(@path.Path("tools/contracts/canonical-schema-v2.json"))
+      .to_string()
+    if @fs.exists(marker) {
+      return current
+    }
+    let parent = current.dirname()
+    if parent == current {
+      break
+    }
+    current = parent
+  }
+  start
+}
+
+///|
+fn parse_arguments(argv : Array[String]) -> (String, String?) raise ScriptError {
+  if argv.length() == 0 {
+    return ("stdout", None)
+  }
+  if argv.length() != 2 || (argv[0] != "--output" && argv[0] != "--check") {
+    raise ScriptError(
+      "usage: generate_semantic_profile.mbtx [--output PATH | --check PATH]",
+    )
+  }
+  let mode = if argv[0] == "--output" { "output" } else { "check" }
+  let resolved = @path.Path(argv[1]).resolve().to_string() catch {
+      _ => argv[1]
+    }
+  (mode, Some(resolved))
+}
+
+///|
+async fn build_profile(project_root : @path.Path) -> Json {
+  let artifact_entries : Array[Json] = []
+  for pair in artifacts {
+    let (id, rel_path) = pair
+    let full_path = project_root.join(@path.Path(rel_path)).to_string()
+    let digest = sha256_bytes(@fs.read_binary(full_path))
+    artifact_entries.push(
+      Json::object({
+        "id": Json::string(id),
+        "path": Json::string(rel_path),
+        "sha256": Json::string(digest),
+      }),
+    )
+  }
+  let artifacts_json = Json::array(artifact_entries)
+  Json::object({
+    "schemaVersion": Json::number(1.0),
+    "profile": Json::string("why3-1.7.2-z3-4.8.12-mvp-v1"),
+    "why3Commit": Json::string("1343338d3bb1941c0d4f134283bb0790816113c4"),
+    "canonicalSchemaVersion": Json::number(2.0),
+    "driverProfile": Json::string("z3_487"),
+    "policy": Json::object({
+      "portableOnly": Json::boolean(true),
+      "excludesMachineEnvironmentAndAbsolutePaths": Json::boolean(true),
+      "hashInput": Json::string("compact JSON artifact array plus one LF"),
+      "artifactOrder": Json::string("the fixed order in this manifest"),
+    }),
+    "artifacts": artifacts_json,
+    "semanticProfileSha256": Json::string(canonical_sha(artifacts_json)),
+  })
+}
+
+///|
+async fn run_script() -> Unit {
+  let raw_args = @env.args()
+  let argv : Array[String] = []
+  for i in 1..<raw_args.length() {
+    argv.push(raw_args[i])
+  }
+  let (mode, target_path) = parse_arguments(argv)
+  let project_root = find_project_root()
+  let rendered = build_profile(project_root).stringify(indent=2) + "\n"
+  match (mode, target_path) {
+    ("output", Some(p)) => @fs.write_text(p, rendered)
+    ("check", Some(p)) => {
+      let existing = @fs.read_text(p)
+      if existing != rendered {
+        raise ScriptError("\{p} does not match the generated semantic profile")
+      }
+    }
+    _ => @stdio.stdout.text.write(rendered)
+  }
+}
+
+///|
+fn main {
+  run_script() catch {
+    ScriptError(msg) => {
+      @stdio.stderr.text.write("generate_semantic_profile: \{msg}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+    err => {
+      @stdio.stderr.text.write("generate_semantic_profile: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+}
