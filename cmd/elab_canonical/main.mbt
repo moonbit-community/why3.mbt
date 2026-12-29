@@ -275,7 +275,7 @@ fn transform_stage_bytes(stage : String) -> BytesView {
 }
 
 ///|
-async fn main {
+fn main {
   let arguments = @env.args()
   if arguments.length() != 4 || arguments[1] != "--stage" {
     fail_command(

@@ -305,7 +305,7 @@ async fn run_cli(arguments : ArrayView[String]) -> Int32 {
 }
 
 ///|
-async fn main {
+fn main {
   let code = try {
     validate_file_argument_utf8()
     run_cli(@env.args())
