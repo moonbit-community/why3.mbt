@@ -82,7 +82,7 @@ async fn report_parse_error(diagnostic : @parser.ParseDiagnostic) -> Unit {
 }
 
 ///|
-async fn main {
+fn main {
   let arguments = @env.args()
   if arguments.length() != 2 {
     fail_pprinter("expected exactly one fixture path")
