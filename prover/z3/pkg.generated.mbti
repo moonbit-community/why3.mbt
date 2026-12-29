@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/prover/z3"
 
 import {
@@ -18,23 +18,26 @@ pub fn parse_result(@prover.RawProcessOutcome) -> @prover.ProverResult raise
 pub fn z3_static_spec() -> Z3StaticSpec raise BindError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror BindError {
   BindError(BindDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn BindError::equal(Self, Self) -> Bool
 pub fn BindError::not_equal(Self, Self) -> Bool
 pub fn BindError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct BindDiagnostic {
   kind : BindErrorKind
   path : String
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn BindDiagnostic::equal(Self, Self) -> Bool
 pub fn BindDiagnostic::not_equal(Self, Self) -> Bool
 pub fn BindDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BindErrorKind {
   InvalidProfile
   MissingSymbol
@@ -46,7 +49,7 @@ pub(all) enum BindErrorKind {
   ResidualTypeVariable
   ResidualEpsilon
   UnsupportedDatatype
-} derive(Eq, @debug.Debug)
+}
 pub fn BindErrorKind::equal(Self, Self) -> Bool
 pub fn BindErrorKind::not_equal(Self, Self) -> Bool
 pub fn BindErrorKind::to_repr(Self) -> @debug.Repr
@@ -72,10 +75,11 @@ pub(all) struct GoalInfoView {
   expl_attributes : ArrayView[Bytes]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GoalUnitKind {
   TheoryUnit
   ModuleUnit
-} derive(Eq, @debug.Debug)
+}
 pub fn GoalUnitKind::equal(Self, Self) -> Bool
 pub fn GoalUnitKind::not_equal(Self, Self) -> Bool
 pub fn GoalUnitKind::to_repr(Self) -> @debug.Repr
@@ -88,6 +92,7 @@ pub fn PreparedCall::prepared_task(Self) -> @theory.Task
 pub fn PreparedCall::query(Self) -> @smtv2.SmtQuery
 pub fn PreparedCall::raw_task(Self) -> @theory.Task
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProverAnswerRule {
   RuleValid
   RuleInvalid
@@ -97,7 +102,7 @@ pub(all) enum ProverAnswerRule {
   RuleUnknown(Bytes)
   RuleFailure(Bytes)
   RuleHighFailure
-} derive(Eq, @debug.Debug)
+}
 pub fn ProverAnswerRule::equal(Self, Self) -> Bool
 pub fn ProverAnswerRule::not_equal(Self, Self) -> Bool
 pub fn ProverAnswerRule::to_repr(Self) -> @debug.Repr
@@ -118,15 +123,17 @@ pub(all) struct ResultRegexpView {
   answer : ProverAnswerRule
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SyntaxKind {
   TypeSyntax
   LogicSyntax
   LiteralSyntax
-} derive(Eq, @debug.Debug)
+}
 pub fn SyntaxKind::equal(Self, Self) -> Bool
 pub fn SyntaxKind::not_equal(Self, Self) -> Bool
 pub fn SyntaxKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TransformId {
   CounterexamplesDependentIntros
   InlineTrivial
@@ -143,7 +150,7 @@ pub(all) enum TransformId {
   DiscriminateIfPoly
   EliminateAlgebraicIfPoly
   EncodingSmtIfPoly
-} derive(Eq, @debug.Debug)
+}
 pub fn TransformId::canonical_name(Self) -> BytesView
 pub fn TransformId::equal(Self, Self) -> Bool
 pub fn TransformId::not_equal(Self, Self) -> Bool
@@ -159,9 +166,10 @@ pub(all) struct Z3CommandTemplateView {
   step_limit_argument : Bytes
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Z3Printer {
   SmtV26
-} derive(Eq, @debug.Debug)
+}
 pub fn Z3Printer::equal(Self, Self) -> Bool
 pub fn Z3Printer::not_equal(Self, Self) -> Bool
 pub fn Z3Printer::to_repr(Self) -> @debug.Repr

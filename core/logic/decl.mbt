@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PropositionKind {
   Paxiom
   Plemma
   Pgoal
-} derive(Eq, Debug)
+}
 
 ///|
 struct LogicDefinition {

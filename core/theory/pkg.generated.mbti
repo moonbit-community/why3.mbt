@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/core/theory"
 
 import {
@@ -11,9 +11,10 @@ import {
 pub fn split_theory(@identity.CompilationContext, Theory, @identity.SourceSpan?) -> Array[Task] raise
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TheoryError {
   TheoryError(TheoryDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn TheoryError::equal(Self, Self) -> Bool
 pub fn TheoryError::not_equal(Self, Self) -> Bool
 pub fn TheoryError::to_repr(Self) -> @debug.Repr
@@ -120,15 +121,17 @@ pub fn TheoryBuilder::import_scope(Self, ArrayView[Bytes], @identity.SourceSpan?
 pub fn TheoryBuilder::new(@identity.CompilationContext, TheoryKey, SemanticName) -> Self
 pub fn TheoryBuilder::open_scope(Self, BytesView, @identity.SourceSpan?) -> Unit raise TheoryError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TheoryDiagnostic {
   kind : TheoryErrorKind
   span : @identity.SourceSpan?
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn TheoryDiagnostic::equal(Self, Self) -> Bool
 pub fn TheoryDiagnostic::not_equal(Self, Self) -> Bool
 pub fn TheoryDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TheoryErrorKind {
   DuplicateName
   AmbiguousName
@@ -141,7 +144,7 @@ pub(all) enum TheoryErrorKind {
   GoalNotLast
   MissingGoal
   MultipleGoals
-} derive(Eq, @debug.Debug)
+}
 pub fn TheoryErrorKind::equal(Self, Self) -> Bool
 pub fn TheoryErrorKind::not_equal(Self, Self) -> Bool
 pub fn TheoryErrorKind::to_repr(Self) -> @debug.Repr

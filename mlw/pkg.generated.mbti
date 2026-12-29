@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/mlw"
 
 import {
@@ -12,9 +12,10 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror MlwError {
   MlwError(MlwDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn MlwError::equal(Self, Self) -> Bool
 pub fn MlwError::not_equal(Self, Self) -> Bool
 pub fn MlwError::to_repr(Self) -> @debug.Repr
@@ -94,15 +95,17 @@ pub(all) enum ItyView {
   ItyApp(ProgramTypeSymbol, ArrayView[Ity])
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MlwDiagnostic {
   kind : MlwErrorKind
   span : @identity.SourceSpan?
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn MlwDiagnostic::equal(Self, Self) -> Bool
 pub fn MlwDiagnostic::not_equal(Self, Self) -> Bool
 pub fn MlwDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MlwErrorKind {
   MlwContextMismatch
   SnapshotProgramOriginRequired
@@ -114,7 +117,7 @@ pub(all) enum MlwErrorKind {
   UnboundProgramName
   InvalidProgramDeclaration
   ProgramModuleBuilderSealed
-} derive(Eq, @debug.Debug)
+}
 pub fn MlwErrorKind::equal(Self, Self) -> Bool
 pub fn MlwErrorKind::not_equal(Self, Self) -> Bool
 pub fn MlwErrorKind::to_repr(Self) -> @debug.Repr
@@ -207,10 +210,11 @@ pub(all) enum ProgramDeclaration {
   PDlet(RoutineSymbol, ProgramComputation, Array[@logic.Decl])
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProgramMask {
   Visible
   Ghost
-} derive(Eq, @debug.Debug)
+}
 pub fn ProgramMask::equal(Self, Self) -> Bool
 pub fn ProgramMask::not_equal(Self, Self) -> Bool
 pub fn ProgramMask::to_repr(Self) -> @debug.Repr
@@ -234,20 +238,22 @@ pub(all) struct ProgramNamespaceView {
   subspaces : ArrayView[(Bytes, ProgramNamespace)]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProgramTermination {
   Total
-} derive(Eq, @debug.Debug)
+}
 pub fn ProgramTermination::equal(Self, Self) -> Bool
 pub fn ProgramTermination::not_equal(Self, Self) -> Bool
 pub fn ProgramTermination::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ProgramTypeArgumentFlag {
   frozen : Bool
   exposed : Bool
   liable : Bool
   fixed : Bool
   visible : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn ProgramTypeArgumentFlag::equal(Self, Self) -> Bool
 pub fn ProgramTypeArgumentFlag::not_equal(Self, Self) -> Bool
 pub fn ProgramTypeArgumentFlag::to_repr(Self) -> @debug.Repr
@@ -270,6 +276,7 @@ pub(all) enum ProgramTypeDefinition {
   ProgramFloat(Int32, Int32)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ProgramTypeFlags {
   nonfree : Bool
   private_ : Bool
@@ -277,7 +284,7 @@ pub(all) struct ProgramTypeFlags {
   fragile : Bool
   argument_flags : Array[ProgramTypeArgumentFlag]
   region_flags : Array[ProgramTypeArgumentFlag]
-} derive(Eq, @debug.Debug)
+}
 pub fn ProgramTypeFlags::equal(Self, Self) -> Bool
 pub fn ProgramTypeFlags::not_equal(Self, Self) -> Bool
 pub fn ProgramTypeFlags::to_repr(Self) -> @debug.Repr

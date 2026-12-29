@@ -243,10 +243,10 @@ fn SnapshotDecoder::decode_root_mappings(
 
 ///|
 fn snapshot_payload() -> Bytes {
-  let buffer = @buffer.Buffer(size_hint=10512401)
+  let buffer = @buffer.Buffer(capacity=10512401)
   for shard in generated_snapshot_shards() {
     for chunk in shard {
-      buffer.write_bytes(chunk)
+      buffer.write_bytesview(chunk)
     }
   }
   buffer.to_bytes()
@@ -402,13 +402,17 @@ fn build_semantic_projection(
   theory_keys.sort()
   let theory_bytes = @buffer.Buffer()
   for key in theory_keys {
-    theory_bytes.write_bytes(@canonical.encode_theory(theories[key]).bytes())
+    theory_bytes.write_bytesview(
+      @canonical.encode_theory(theories[key]).bytes(),
+    )
   }
   let module_keys = modules.keys().to_array()
   module_keys.sort()
   let module_bytes = @buffer.Buffer()
   for key in module_keys {
-    module_bytes.write_bytes(@canonical.encode_pmodule(modules[key]).bytes())
+    module_bytes.write_bytesview(
+      @canonical.encode_pmodule(modules[key]).bytes(),
+    )
   }
   {
     theory_sha256: @canonical.sha256(theory_bytes.to_bytes()),

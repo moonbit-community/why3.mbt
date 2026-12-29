@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProcessExitStatus {
   Exited(Int32)
   Signaled(Bytes)
-} derive(Eq, Debug)
+}
 
 ///|
 struct RawProcessOutcome {

@@ -173,7 +173,7 @@ fn alpha_term(
         right_quantifier,
         right_binders,
         right_triggers,
-        right_body
+        right_body,
       ),
     ) => {
       if left_quantifier != right_quantifier ||

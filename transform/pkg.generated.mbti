@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/transform"
 
 import {
@@ -52,29 +52,32 @@ pub fn remove_unused_keep_constants(@identity.CompilationContext, @theory.Task) 
 pub fn simplify_formula(@identity.CompilationContext, @theory.Task) -> @theory.Task raise TransformError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TransformError {
   TransformError(TransformDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn TransformError::equal(Self, Self) -> Bool
 pub fn TransformError::not_equal(Self, Self) -> Bool
 pub fn TransformError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct TransformDiagnostic {
   kind : TransformErrorKind
   stage : @identity.GeneratedStage
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn TransformDiagnostic::equal(Self, Self) -> Bool
 pub fn TransformDiagnostic::not_equal(Self, Self) -> Bool
 pub fn TransformDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TransformErrorKind {
   ContextMismatch
   InvalidTask
   UnsupportedStructure
   InvariantFailure
-} derive(Eq, @debug.Debug)
+}
 pub fn TransformErrorKind::equal(Self, Self) -> Bool
 pub fn TransformErrorKind::not_equal(Self, Self) -> Bool
 pub fn TransformErrorKind::to_repr(Self) -> @debug.Repr

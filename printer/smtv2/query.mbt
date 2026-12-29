@@ -61,7 +61,7 @@ fn QueryWriter::new() -> QueryWriter {
 
 ///|
 fn QueryWriter::write(self : QueryWriter, bytes : BytesView) -> Unit {
-  self.buffer.write_bytes(bytes)
+  self.buffer.write_bytesview(bytes)
 }
 
 ///|
@@ -80,7 +80,7 @@ fn QueryWriter::identifier(
   origin : @identity.Origin,
 ) -> Unit {
   let start = self.buffer.length()
-  self.buffer.write_bytes(bytes)
+  self.buffer.write_bytesview(bytes)
   self.identifiers.push({
     start,
     end: self.buffer.length(),

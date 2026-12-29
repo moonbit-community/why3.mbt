@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProverTransport {
   StandardInput
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ParentDeadlinePolicy {
   NoAutomaticDeadline
   DeadlineAfterSeconds(Int32)
-} derive(Eq, Debug)
+}
 
 ///|
 struct CommandSpec {

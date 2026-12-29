@@ -400,8 +400,8 @@ fn SnapshotDecoder::decode_non_alias_type(
         self.context,
         name_view.name,
         origin,
-        @bigint.BigInt::from_string(json_string(definition[1], path)),
-        @bigint.BigInt::from_string(json_string(definition[2], path)),
+        json_bigint(definition[1], path),
+        json_bigint(definition[2], path),
         name_view.source_span,
       )
     }
@@ -757,8 +757,8 @@ fn SnapshotDecoder::decode_non_alias_program_type(
     "Range" => {
       require_tag_arity(definition, 2, path + ".definition")
       ProgramRange(
-        @bigint.BigInt::from_string(json_string(definition[1], path)),
-        @bigint.BigInt::from_string(json_string(definition[2], path)),
+        json_bigint(definition[1], path),
+        json_bigint(definition[2], path),
       )
     }
     "Float" => {
@@ -975,10 +975,7 @@ fn decode_constant(
             "unknown integer literal kind",
           )
       }
-      @logic.Constant::integer(
-        kind,
-        @bigint.BigInt::from_string(json_string(fields[2], path + "[2]")),
-      )
+      @logic.Constant::integer(kind, json_bigint(fields[2], path + "[2]"))
     }
     "ConstantReal" => {
       require_tag_arity(fields, 4, path)
@@ -998,9 +995,9 @@ fn decode_constant(
       @logic.Constant::real(
         kind,
         @parser.RealValue::normalized(
-          @bigint.BigInt::from_string(json_string(fields[2], path + "[2]")),
-          @bigint.BigInt::from_string(json_string(fields[3], path + "[3]")),
-          @bigint.BigInt::from_string(json_string(fields[4], path + "[4]")),
+          json_bigint(fields[2], path + "[2]"),
+          json_bigint(fields[3], path + "[3]"),
+          json_bigint(fields[4], path + "[4]"),
         ),
       )
     }

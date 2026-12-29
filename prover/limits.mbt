@@ -16,22 +16,25 @@ pub fn prover_stream_limit_bytes() -> Int32 {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ConfigErrorKind {
   InvalidTimeout
   InvalidCommand
   NonUtf8Path
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ConfigDiagnostic {
   kind : ConfigErrorKind
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror ConfigError {
   ConfigError(ConfigDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn validate_solver_seconds(seconds : Int32) -> Int32 raise ConfigError {

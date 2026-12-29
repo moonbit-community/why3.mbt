@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ElabStage {
   FeatureClassification
   DeclarationElaboration
   PureTyping
   ProgramTyping
   FileRegistration
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum UnsupportedFeature {
   AbstractRoutineShape
   AlgebraicData
@@ -50,18 +52,20 @@ pub(all) enum UnsupportedFeature {
   TypePurification
   TypeVisibilityShape
   UserMeta
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ElabErrorKind {
   Unsupported(UnsupportedFeature)
   TypeFailure(@logic.TypeErrorKind)
   TheoryFailure(@theory.TheoryErrorKind)
   EnvironmentFailure(@environment.EnvironmentErrorKind)
   ProgramFailure(@mlw.MlwErrorKind)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ElabDiagnostic {
   kind : ElabErrorKind
   stage : ElabStage
@@ -69,12 +73,13 @@ pub(all) struct ElabDiagnostic {
   actual_type : Bytes?
   expected_type : Bytes?
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror ElabError {
   ElabError(ElabDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 fn[A] fail_unsupported(

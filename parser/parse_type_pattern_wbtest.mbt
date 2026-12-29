@@ -130,7 +130,7 @@ test "type parser: unit, tuple, paren, pure, and every scoped block stay explici
         PTtyapp(Qident({ name: b"a", .. }), []),
         PTtyapp(Qident({ name: b"b", .. }), []),
         PTtyvar({ name: b"c", .. }),
-      ]
+      ],
     ),
   )
   assert_true(
@@ -151,7 +151,7 @@ test "type parser: application is greedy and arrows associate to the right" {
   guard ty
     is PTarrow(
       PTtyapp(Qident(head), [arg_b, arg_c]),
-      PTarrow(PTtyapp(Qident(d), []), PTtyapp(Qident(e), []))
+      PTarrow(PTtyapp(Qident(d), []), PTtyapp(Qident(e), [])),
     ) else {
     fail("expected application followed by right-associated arrows")
   }
@@ -164,9 +164,9 @@ test "type parser: application is greedy and arrows associate to the right" {
     is PTtyapp(
       Qdot(
         Qdot(Qident({ name: b"M", .. }), { name: b"N", .. }),
-        { name: b"t", .. }
+        { name: b"t", .. },
       ),
-      [PTtyvar({ name: b"a", .. })]
+      [PTtyvar({ name: b"a", .. })],
     ),
   )
 }
@@ -194,7 +194,7 @@ fn make_nested_source(
   depth : Int32,
 ) -> Bytes {
   let builder = StringBuilder(
-    size_hint=(prefix.length() + suffix.length()) * depth + atom.length(),
+    capacity=(prefix.length() + suffix.length()) * depth + atom.length(),
   )
   for _ in 0..<depth {
     builder.write_string(prefix)
@@ -431,7 +431,7 @@ test "pattern precedence: cast binds above ghost, which binds above as" {
     is Pas(
       { desc: Pghost({ desc: Pcast({ desc: Pvar(_), .. }, _), .. }), .. },
       { name: b"x", .. },
-      false
+      false,
     ),
   )
   let second = parse_pattern_entry(b"p as ghost x : t | q")
@@ -441,11 +441,11 @@ test "pattern precedence: cast binds above ghost, which binds above as" {
       {
         desc: Pcast(
           { desc: Pas({ desc: Pvar(_), .. }, { name: b"x", .. }, true), .. },
-          _
+          _,
         ),
         ..
       },
-      { desc: Pvar({ name: b"q", .. }), .. }
+      { desc: Pvar({ name: b"q", .. }), .. },
     ),
   )
   assert_true(
@@ -463,7 +463,7 @@ test "pattern parser: let-pattern initial ghost restriction and nq errors" {
     parse_let_pattern_entry(b"x, ghost y | ghost z").desc
     is Por(
       { desc: Ptuple([_, { desc: Pghost(_), .. }]), .. },
-      { desc: Pghost(_), .. }
+      { desc: Pghost(_), .. },
     ),
   )
   assert_true(

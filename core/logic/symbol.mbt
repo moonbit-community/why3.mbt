@@ -16,11 +16,12 @@ priv enum LogicSymbolRole {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum LogicSymbolRoleView {
   Ordinary
   Constructor(Int32)
   Projection
-} derive(Eq, Debug)
+}
 
 ///|
 struct LSymbol {

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/parser"
 
 import {
@@ -40,49 +40,55 @@ pub fn parse_term_list_text(StringView, filename? : BytesView) -> Array[Term] ra
 pub fn parse_term_text(StringView, filename? : BytesView) -> Term raise ParseError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ParseError {
   ParseError(ParseDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn ParseError::equal(Self, Self) -> Bool
 pub fn ParseError::not_equal(Self, Self) -> Bool
 pub fn ParseError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct AlgebraicCase {
   span : Span
   ident : Ident
   params : Array[Param]
-} derive(Eq, @debug.Debug)
+}
 pub fn AlgebraicCase::equal(Self, Self) -> Bool
 pub fn AlgebraicCase::not_equal(Self, Self) -> Bool
 pub fn AlgebraicCase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum AssertionKind {
   Assert
   Assume
   Check
-} derive(Eq, @debug.Debug)
+}
 pub fn AssertionKind::equal(Self, Self) -> Bool
 pub fn AssertionKind::not_equal(Self, Self) -> Bool
 pub fn AssertionKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Assignment {
   target : Expr
   field : QualId?
   value : Expr
-} derive(Eq, @debug.Debug)
+}
 pub fn Assignment::equal(Self, Self) -> Bool
 pub fn Assignment::not_equal(Self, Self) -> Bool
 pub fn Assignment::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Attribute {
   Text(Bytes)
   Position(Span)
-} derive(Eq, @debug.Debug)
+}
 pub fn Attribute::equal(Self, Self) -> Bool
 pub fn Attribute::not_equal(Self, Self) -> Bool
 pub fn Attribute::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BinaryLogicOp {
   DTand
   DTandAsym
@@ -92,21 +98,23 @@ pub(all) enum BinaryLogicOp {
   DTiff
   DTby
   DTso
-} derive(Eq, @debug.Debug)
+}
 pub fn BinaryLogicOp::equal(Self, Self) -> Bool
 pub fn BinaryLogicOp::not_equal(Self, Self) -> Bool
 pub fn BinaryLogicOp::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct Binder {
   span : Span
   ident : Ident?
   ghost : Bool
   binder_type : Pty?
-} derive(Eq, @debug.Debug)
+}
 pub fn Binder::equal(Self, Self) -> Bool
 pub fn Binder::not_equal(Self, Self) -> Bool
 pub fn Binder::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CloneSubstitution {
   CStsym(QualId, Array[Ident], Pty)
   CSfsym(QualId, QualId)
@@ -117,20 +125,22 @@ pub(all) enum CloneSubstitution {
   CSaxiom(QualId)
   CSlemma(QualId)
   CSgoal(QualId)
-} derive(Eq, @debug.Debug)
+}
 pub fn CloneSubstitution::equal(Self, Self) -> Bool
 pub fn CloneSubstitution::not_equal(Self, Self) -> Bool
 pub fn CloneSubstitution::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Constant {
   ConstInt(IntConstant)
   ConstReal(RealConstant)
   ConstStr(Bytes)
-} derive(Eq, @debug.Debug)
+}
 pub fn Constant::equal(Self, Self) -> Bool
 pub fn Constant::not_equal(Self, Self) -> Bool
 pub fn Constant::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Decl {
   Dtype(Array[TypeDecl])
   Dlogic(Array[LogicDecl])
@@ -146,36 +156,40 @@ pub(all) enum Decl {
   Duseimport(Span, Bool, Array[(QualId, Ident?)])
   Dimport(QualId)
   Dscope(Span, Bool, Ident, Array[Decl])
-} derive(Eq, @debug.Debug)
+}
 pub fn Decl::equal(Self, Self) -> Bool
 pub fn Decl::not_equal(Self, Self) -> Bool
 pub fn Decl::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ExceptionBranch {
   exception : QualId
   pattern : Pattern?
   body : Expr
-} derive(Eq, @debug.Debug)
+}
 pub fn ExceptionBranch::equal(Self, Self) -> Bool
 pub fn ExceptionBranch::not_equal(Self, Self) -> Bool
 pub fn ExceptionBranch::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ExceptionalPostCondition {
   span : Span
   branches : Array[(QualId, (Pattern, Term)?)]
-} derive(Eq, @debug.Debug)
+}
 pub fn ExceptionalPostCondition::equal(Self, Self) -> Bool
 pub fn ExceptionalPostCondition::not_equal(Self, Self) -> Bool
 pub fn ExceptionalPostCondition::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Expr {
   desc : ExprDesc
   span : Span
-} derive(Eq, @debug.Debug)
+}
 pub fn Expr::equal(Self, Self) -> Bool
 pub fn Expr::not_equal(Self, Self) -> Bool
 pub fn Expr::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ExprDesc {
   Eref
   Etrue
@@ -215,30 +229,33 @@ pub(all) enum ExprDesc {
   Ecast(Expr, Pty)
   Eghost(Expr)
   Eattr(Attribute, Expr)
-} derive(Eq, @debug.Debug)
+}
 pub fn ExprDesc::equal(Self, Self) -> Bool
 pub fn ExprDesc::not_equal(Self, Self) -> Bool
 pub fn ExprDesc::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Field {
   span : Span
   ident : Ident
   field_type : Pty
   mutable : Bool
   ghost : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn Field::equal(Self, Self) -> Bool
 pub fn Field::not_equal(Self, Self) -> Bool
 pub fn Field::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ForDirection {
   To
   DownTo
-} derive(Eq, @debug.Debug)
+}
 pub fn ForDirection::equal(Self, Self) -> Bool
 pub fn ForDirection::not_equal(Self, Self) -> Bool
 pub fn ForDirection::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct FunctionDef {
   name : Ident
   ghost : Bool
@@ -249,93 +266,103 @@ pub(all) struct FunctionDef {
   mask : Mask
   spec : Spec
   body : Expr
-} derive(Eq, @debug.Debug)
+}
 pub fn FunctionDef::equal(Self, Self) -> Bool
 pub fn FunctionDef::not_equal(Self, Self) -> Bool
 pub fn FunctionDef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Ident {
   name : Bytes
   attributes : Array[Attribute]
   span : Span
-} derive(Eq, @debug.Debug)
+}
 pub fn Ident::equal(Self, Self) -> Bool
 pub fn Ident::not_equal(Self, Self) -> Bool
 pub fn Ident::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct InductiveCase {
   span : Span
   ident : Ident
   body : Term
-} derive(Eq, @debug.Debug)
+}
 pub fn InductiveCase::equal(Self, Self) -> Bool
 pub fn InductiveCase::not_equal(Self, Self) -> Bool
 pub fn InductiveCase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct InductiveDecl {
   span : Span
   ident : Ident
   params : Array[Param]
   cases : Array[InductiveCase]
-} derive(Eq, @debug.Debug)
+}
 pub fn InductiveDecl::equal(Self, Self) -> Bool
 pub fn InductiveDecl::not_equal(Self, Self) -> Bool
 pub fn InductiveDecl::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum InductiveSign {
   Ind
   Coind
-} derive(Eq, @debug.Debug)
+}
 pub fn InductiveSign::equal(Self, Self) -> Bool
 pub fn InductiveSign::not_equal(Self, Self) -> Bool
 pub fn InductiveSign::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct IntConstant {
   kind : IntLiteralKind
   value : @bigint.BigInt
-} derive(Eq, @debug.Debug)
+}
 pub fn IntConstant::equal(Self, Self) -> Bool
 pub fn IntConstant::not_equal(Self, Self) -> Bool
 pub fn IntConstant::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IntLiteralKind {
   ILitUnk
   ILitDec
   ILitHex
   ILitOct
   ILitBin
-} derive(Eq, @debug.Debug)
+}
 pub fn IntLiteralKind::equal(Self, Self) -> Bool
 pub fn IntLiteralKind::not_equal(Self, Self) -> Bool
 pub fn IntLiteralKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Invariant {
   terms : Array[Term]
-} derive(Eq, @debug.Debug)
+}
 pub fn Invariant::equal(Self, Self) -> Bool
 pub fn Invariant::not_equal(Self, Self) -> Bool
 pub fn Invariant::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LogicDecl {
   span : Span
   ident : Ident
   params : Array[Param]
   return_type : Pty?
   definition : Term?
-} derive(Eq, @debug.Debug)
+}
 pub fn LogicDecl::equal(Self, Self) -> Bool
 pub fn LogicDecl::not_equal(Self, Self) -> Bool
 pub fn LogicDecl::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Mask {
   MaskVisible
   MaskTuple(Array[Mask])
   MaskGhost
-} derive(Eq, @debug.Debug)
+}
 pub fn Mask::equal(Self, Self) -> Bool
 pub fn Mask::not_equal(Self, Self) -> Bool
 pub fn Mask::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MetaArg {
   Mty(Pty)
   Mfs(QualId)
@@ -346,60 +373,66 @@ pub(all) enum MetaArg {
   Mval(QualId)
   Mstr(Bytes)
   Mint(Int64)
-} derive(Eq, @debug.Debug)
+}
 pub fn MetaArg::equal(Self, Self) -> Bool
 pub fn MetaArg::not_equal(Self, Self) -> Bool
 pub fn MetaArg::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MlwFile {
   Modules(Array[MlwModule])
   Decls(Array[Decl])
-} derive(Eq, @debug.Debug)
+}
 pub fn MlwFile::empty() -> Self
 pub fn MlwFile::equal(Self, Self) -> Bool
 pub fn MlwFile::not_equal(Self, Self) -> Bool
 pub fn MlwFile::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MlwModule {
   kind : ModuleKind
   name : Ident
   interface : QualId?
   declarations : Array[Decl]
   span : Span
-} derive(Eq, @debug.Debug)
+}
 pub fn MlwModule::equal(Self, Self) -> Bool
 pub fn MlwModule::not_equal(Self, Self) -> Bool
 pub fn MlwModule::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ModuleKind {
   Theory
   Module
-} derive(Eq, @debug.Debug)
+}
 pub fn ModuleKind::equal(Self, Self) -> Bool
 pub fn ModuleKind::not_equal(Self, Self) -> Bool
 pub fn ModuleKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Param {
   span : Span
   ident : Ident?
   ghost : Bool
   param_type : Pty
-} derive(Eq, @debug.Debug)
+}
 pub fn Param::equal(Self, Self) -> Bool
 pub fn Param::not_equal(Self, Self) -> Bool
 pub fn Param::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ParseDiagnostic {
   kind : ParseErrorKind
   span : Span
   actual : String?
   expected : Array[String]
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn ParseDiagnostic::equal(Self, Self) -> Bool
 pub fn ParseDiagnostic::not_equal(Self, Self) -> Bool
 pub fn ParseDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ParseErrorKind {
   InvalidUtf16
   IllegalCharacter
@@ -426,19 +459,21 @@ pub(all) enum ParseErrorKind {
   ReservedCoreIdentifier
   UnsupportedEpsilon
   NestedModule
-} derive(Eq, @debug.Debug)
+}
 pub fn ParseErrorKind::equal(Self, Self) -> Bool
 pub fn ParseErrorKind::not_equal(Self, Self) -> Bool
 pub fn ParseErrorKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Pattern {
   desc : PatternDesc
   span : Span
-} derive(Eq, @debug.Debug)
+}
 pub fn Pattern::equal(Self, Self) -> Bool
 pub fn Pattern::not_equal(Self, Self) -> Bool
 pub fn Pattern::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PatternDesc {
   Pwild
   Pvar(Ident)
@@ -451,28 +486,31 @@ pub(all) enum PatternDesc {
   Pscope(QualId, Pattern)
   Pparen(Pattern)
   Pghost(Pattern)
-} derive(Eq, @debug.Debug)
+}
 pub fn PatternDesc::equal(Self, Self) -> Bool
 pub fn PatternDesc::not_equal(Self, Self) -> Bool
 pub fn PatternDesc::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PostCondition {
   span : Span
   branches : Array[(Pattern, Term)]
-} derive(Eq, @debug.Debug)
+}
 pub fn PostCondition::equal(Self, Self) -> Bool
 pub fn PostCondition::not_equal(Self, Self) -> Bool
 pub fn PostCondition::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PropositionKind {
   Plemma
   Paxiom
   Pgoal
-} derive(Eq, @debug.Debug)
+}
 pub fn PropositionKind::equal(Self, Self) -> Bool
 pub fn PropositionKind::not_equal(Self, Self) -> Bool
 pub fn PropositionKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Pty {
   PTtyvar(Ident)
   PTtyapp(QualId, Array[Pty])
@@ -482,50 +520,55 @@ pub(all) enum Pty {
   PTscope(QualId, Pty)
   PTparen(Pty)
   PTpure(Pty)
-} derive(Eq, @debug.Debug)
+}
 pub fn Pty::equal(Self, Self) -> Bool
 pub fn Pty::not_equal(Self, Self) -> Bool
 pub fn Pty::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum QualId {
   Qident(Ident)
   Qdot(QualId, Ident)
-} derive(Eq, @debug.Debug)
+}
 pub fn QualId::equal(Self, Self) -> Bool
 pub fn QualId::not_equal(Self, Self) -> Bool
 pub fn QualId::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Quantifier {
   DTforall
   DTexists
   DTlambda
-} derive(Eq, @debug.Debug)
+}
 pub fn Quantifier::equal(Self, Self) -> Bool
 pub fn Quantifier::not_equal(Self, Self) -> Bool
 pub fn Quantifier::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RealConstant {
   kind : RealLiteralKind
   value : RealValue
-} derive(Eq, @debug.Debug)
+}
 pub fn RealConstant::equal(Self, Self) -> Bool
 pub fn RealConstant::not_equal(Self, Self) -> Bool
 pub fn RealConstant::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RealLiteralKind {
   RLitUnk
   RLitDec(Int64)
   RLitHex(Int64)
-} derive(Eq, @debug.Debug)
+}
 pub fn RealLiteralKind::equal(Self, Self) -> Bool
 pub fn RealLiteralKind::not_equal(Self, Self) -> Bool
 pub fn RealLiteralKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct RealValue {
   significand : @bigint.BigInt
   pow2 : @bigint.BigInt
   pow5 : @bigint.BigInt
-} derive(Eq, @debug.Debug)
+}
 pub fn RealValue::equal(Self, Self) -> Bool
 pub fn RealValue::normalized(@bigint.BigInt, @bigint.BigInt, @bigint.BigInt) -> Self
 pub fn RealValue::not_equal(Self, Self) -> Bool
@@ -534,39 +577,43 @@ pub fn RealValue::pow5(Self) -> @bigint.BigInt
 pub fn RealValue::significand(Self) -> @bigint.BigInt
 pub fn RealValue::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct RegularBranch {
   pattern : Pattern
   body : Expr
-} derive(Eq, @debug.Debug)
+}
 pub fn RegularBranch::equal(Self, Self) -> Bool
 pub fn RegularBranch::not_equal(Self, Self) -> Bool
 pub fn RegularBranch::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RoutineKind {
   RKnone
   RKlocal
   RKfunc
   RKpred
   RKlemma
-} derive(Eq, @debug.Debug)
+}
 pub fn RoutineKind::equal(Self, Self) -> Bool
 pub fn RoutineKind::not_equal(Self, Self) -> Bool
 pub fn RoutineKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SourcePos {
   filename : Bytes
   byte_offset : Int32
   line : Int64
   column : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn SourcePos::equal(Self, Self) -> Bool
 pub fn SourcePos::not_equal(Self, Self) -> Bool
 pub fn SourcePos::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Span {
   start : SourcePos
   end : SourcePos
-} derive(Eq, @debug.Debug)
+}
 pub fn Span::empty(SourcePos) -> Self
 pub fn Span::equal(Self, Self) -> Bool
 pub fn Span::is_empty(Self) -> Bool
@@ -574,6 +621,7 @@ pub fn Span::join(Self, Self) -> Self
 pub fn Span::not_equal(Self, Self) -> Bool
 pub fn Span::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Spec {
   preconditions : Array[Term]
   postconditions : Array[PostCondition]
@@ -585,20 +633,22 @@ pub(all) struct Spec {
   check_reads_writes : Bool
   diverges : Bool
   partial : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn Spec::empty() -> Self
 pub fn Spec::equal(Self, Self) -> Bool
 pub fn Spec::not_equal(Self, Self) -> Bool
 pub fn Spec::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Term {
   desc : TermDesc
   span : Span
-} derive(Eq, @debug.Debug)
+}
 pub fn Term::equal(Self, Self) -> Bool
 pub fn Term::not_equal(Self, Self) -> Bool
 pub fn Term::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TermDesc {
   Ttrue
   Tfalse
@@ -624,11 +674,12 @@ pub(all) enum TermDesc {
   Tupdate(Term, Array[(QualId, Term)])
   Tscope(QualId, Term)
   Tat(Term, Ident)
-} derive(Eq, @debug.Debug)
+}
 pub fn TermDesc::equal(Self, Self) -> Bool
 pub fn TermDesc::not_equal(Self, Self) -> Bool
 pub fn TermDesc::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TypeDecl {
   span : Span
   ident : Ident
@@ -638,34 +689,37 @@ pub(all) struct TypeDecl {
   invariant : Invariant
   witness : Expr?
   definition : TypeDef
-} derive(Eq, @debug.Debug)
+}
 pub fn TypeDecl::equal(Self, Self) -> Bool
 pub fn TypeDecl::not_equal(Self, Self) -> Bool
 pub fn TypeDecl::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TypeDef {
   TDalias(Pty)
   TDalgebraic(Array[AlgebraicCase])
   TDrecord(Array[Field])
   TDrange(@bigint.BigInt, @bigint.BigInt)
   TDfloat(Int64, Int64)
-} derive(Eq, @debug.Debug)
+}
 pub fn TypeDef::equal(Self, Self) -> Bool
 pub fn TypeDef::not_equal(Self, Self) -> Bool
 pub fn TypeDef::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Variant {
   items : Array[(Term, QualId?)]
-} derive(Eq, @debug.Debug)
+}
 pub fn Variant::equal(Self, Self) -> Bool
 pub fn Variant::not_equal(Self, Self) -> Bool
 pub fn Variant::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Visibility {
   Public
   Private
   Abstract
-} derive(Eq, @debug.Debug)
+}
 pub fn Visibility::equal(Self, Self) -> Bool
 pub fn Visibility::not_equal(Self, Self) -> Bool
 pub fn Visibility::to_repr(Self) -> @debug.Repr

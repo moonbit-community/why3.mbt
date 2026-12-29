@@ -1,34 +1,38 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum IntegerLiteralKind {
   IntegerUnknown
   IntegerDecimal
   IntegerHexadecimal
   IntegerOctal
   IntegerBinary
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RealLiteralKind {
   RealUnknown
   RealDecimal(Int64)
   RealHexadecimal(Int64)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 priv enum ConstantNode {
   IntegerNode(IntegerLiteralKind, BigInt)
   RealNode(RealLiteralKind, @parser.RealValue)
   StringNode(Bytes)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Exact semantic constants. Strings remain raw bytes and real numbers retain
 /// the parser's normalized `(significand, pow2, pow5)` representation.
+#derive(Eq, Debug)
 struct Constant {
   node : ConstantNode
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) enum ConstantView {

@@ -12,4 +12,5 @@ import {
 
 import {
   "moonbit-community/why3/parser",
+  "moonbitlang/core/string",
 } for "test"

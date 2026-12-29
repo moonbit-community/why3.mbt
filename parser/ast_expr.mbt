@@ -3,25 +3,29 @@
 // MoonBit translation and semantic modifications recorded on 2026-07-21.
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Expr {
   desc : ExprDesc
   span : Span
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RegularBranch {
   pattern : Pattern
   body : Expr
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ExceptionBranch {
   exception : QualId
   pattern : Pattern?
   body : Expr
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct FunctionDef {
   name : Ident
   ghost : Bool
@@ -32,16 +36,18 @@ pub(all) struct FunctionDef {
   mask : Mask
   spec : Spec
   body : Expr
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Assignment {
   target : Expr
   field : QualId?
   value : Expr
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ExprDesc {
   Eref
   Etrue
@@ -81,4 +87,4 @@ pub(all) enum ExprDesc {
   Ecast(Expr, Pty)
   Eghost(Expr)
   Eattr(Attribute, Expr)
-} derive(Debug, Eq)
+}

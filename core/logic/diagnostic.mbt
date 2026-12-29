@@ -2,6 +2,7 @@
 
 ///|
 /// Stable classes for type construction, matching, and elaboration failures.
+#derive(Eq, Debug)
 pub(all) enum TypeErrorKind {
   ArityMismatch
   DuplicateTypeParameter
@@ -29,23 +30,25 @@ pub(all) enum TypeErrorKind {
   CyclicDefinition
   InvalidDeclaration
   EmptyDeclaration
-} derive(Eq, Debug)
+}
 
 ///|
 /// A type failure paired with its source position when one is available.
+#derive(Eq, Debug)
 pub(all) struct TypeDiagnostic {
   kind : TypeErrorKind
   span : @identity.SourceSpan?
   actual_type : Bytes?
   expected_type : Bytes?
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
 /// The checked error shared by immutable semantic types and delayed types.
+#derive(Eq, Debug)
 pub(all) suberror TypeError {
   TypeError(TypeDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Raises a stable type diagnostic without exposing representation details.

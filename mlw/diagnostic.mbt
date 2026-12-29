@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum MlwErrorKind {
   MlwContextMismatch
   SnapshotProgramOriginRequired
@@ -12,19 +13,21 @@ pub(all) enum MlwErrorKind {
   UnboundProgramName
   InvalidProgramDeclaration
   ProgramModuleBuilderSealed
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct MlwDiagnostic {
   kind : MlwErrorKind
   span : @identity.SourceSpan?
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror MlwError {
   MlwError(MlwDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 fn[A] fail_mlw(

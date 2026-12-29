@@ -2,3 +2,7 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/debug",
 }
+
+import {
+  "moonbitlang/core/string",
+} for "wbtest"

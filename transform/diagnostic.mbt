@@ -1,24 +1,27 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TransformErrorKind {
   ContextMismatch
   InvalidTask
   UnsupportedStructure
   InvariantFailure
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TransformDiagnostic {
   kind : TransformErrorKind
   stage : @identity.GeneratedStage
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror TransformError {
   TransformError(TransformDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 fn[A] fail_transform(

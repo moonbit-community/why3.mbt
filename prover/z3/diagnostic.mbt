@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum BindErrorKind {
   InvalidProfile
   MissingSymbol
@@ -12,19 +13,21 @@ pub(all) enum BindErrorKind {
   ResidualTypeVariable
   ResidualEpsilon
   UnsupportedDatatype
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct BindDiagnostic {
   kind : BindErrorKind
   path : String
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror BindError {
   BindError(BindDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 fn[A] fail_bind(

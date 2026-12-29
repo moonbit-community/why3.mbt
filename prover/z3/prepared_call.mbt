@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum GoalUnitKind {
   TheoryUnit
   ModuleUnit
-} derive(Eq, Debug)
+}
 
 ///|
 struct GoalInfo {

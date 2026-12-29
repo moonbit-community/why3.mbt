@@ -75,7 +75,15 @@ async fn run_checks(asan_dir : String) -> Unit {
     "-fno-omit-frame-pointer", include_flag, "prover/native/process_group.c", "tools/native_runner_asan_harness.c",
     "-o", asan_executable,
   ]
-  ignore(@process.run(cc, compile_args, stdout=Inherit, stderr=Inherit))
+  ignore(
+    @process.run(
+      cc,
+      compile_args,
+      stdout=Inherit,
+      stderr=Inherit,
+      accepted_exit_code=code => code == 0,
+    ),
+  )
 
   let leak_opt = match @async.platform {
     Linux => "detect_leaks=1:halt_on_error=1"
@@ -88,6 +96,7 @@ async fn run_checks(asan_dir : String) -> Unit {
       extra_env={ "ASAN_OPTIONS": leak_opt, "UBSAN_OPTIONS": "halt_on_error=1" },
       stdout=Inherit,
       stderr=Inherit,
+      accepted_exit_code=code => code == 0,
     ),
   )
 
@@ -109,6 +118,7 @@ async fn run_checks(asan_dir : String) -> Unit {
       },
       stdout=Inherit,
       stderr=Inherit,
+      accepted_exit_code=code => code == 0,
     ),
   )
 
@@ -166,6 +176,7 @@ async fn run_checks(asan_dir : String) -> Unit {
       ["-TERM", launcher.pid.to_string()],
       stdout=Inherit,
       stderr=Inherit,
+      accepted_exit_code=code => code == 0,
     ),
   )
   let launcher_status = launcher.wait()

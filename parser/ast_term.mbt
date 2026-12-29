@@ -3,12 +3,14 @@
 // MoonBit translation and semantic modifications recorded on 2026-07-21.
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Term {
   desc : TermDesc
   span : Span
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum TermDesc {
   Ttrue
   Tfalse
@@ -34,31 +36,36 @@ pub(all) enum TermDesc {
   Tupdate(Term, Array[(QualId, Term)])
   Tscope(QualId, Term)
   Tat(Term, Ident)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Invariant {
   terms : Array[Term]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Variant {
   items : Array[(Term, QualId?)]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct PostCondition {
   span : Span
   branches : Array[(Pattern, Term)]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct ExceptionalPostCondition {
   span : Span
   branches : Array[(QualId, (Pattern, Term)?)]
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Spec {
   preconditions : Array[Term]
   postconditions : Array[PostCondition]
@@ -70,7 +77,7 @@ pub(all) struct Spec {
   check_reads_writes : Bool
   diverges : Bool
   partial : Bool
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn Spec::empty() -> Spec {

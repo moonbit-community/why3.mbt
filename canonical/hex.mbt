@@ -6,7 +6,7 @@ let lowercase_hex_digits : Bytes = b"0123456789abcdef"
 ///|
 /// Encodes arbitrary bytes as lowercase hexadecimal without a prefix.
 pub fn bytes_to_lower_hex(bytes : BytesView) -> Bytes {
-  let output = @buffer.Buffer(size_hint=bytes.length() * 2)
+  let output = @buffer.Buffer(capacity=bytes.length() * 2)
   for byte in bytes {
     let value = byte.to_int()
     output.write_byte(lowercase_hex_digits[value >> 4])

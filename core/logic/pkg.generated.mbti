@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/core/logic"
 
 import {
@@ -16,35 +16,39 @@ pub fn[A] fail_type_with_types(TypeErrorKind, @identity.SourceSpan?, BytesView, 
 pub fn type_match(Ty, Ty, @identity.SourceSpan?) -> TySubstitution raise TypeError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror TypeError {
   TypeError(TypeDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn TypeError::equal(Self, Self) -> Bool
 pub fn TypeError::not_equal(Self, Self) -> Bool
 pub fn TypeError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum BinaryLogicOp {
   And
   Or
   Implies
   Iff
-} derive(Eq, @debug.Debug)
+}
 pub fn BinaryLogicOp::equal(Self, Self) -> Bool
 pub fn BinaryLogicOp::not_equal(Self, Self) -> Bool
 pub fn BinaryLogicOp::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum BuiltinTypeKind {
   BuiltinInteger
   BuiltinReal
   BuiltinBoolean
   BuiltinString
-} derive(Eq, @debug.Debug)
+}
 pub fn BuiltinTypeKind::equal(Self, Self) -> Bool
 pub fn BuiltinTypeKind::not_equal(Self, Self) -> Bool
 pub fn BuiltinTypeKind::to_repr(Self) -> @debug.Repr
 
-type Constant derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Constant
 pub fn Constant::equal(Self, Self) -> Bool
 pub fn Constant::from_parser(@parser.Constant) -> Self
 pub fn Constant::integer(IntegerLiteralKind, @bigint.BigInt) -> Self
@@ -133,13 +137,14 @@ pub(all) struct InductiveDeclarationView {
   cases : ArrayView[InductiveCase]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum IntegerLiteralKind {
   IntegerUnknown
   IntegerDecimal
   IntegerHexadecimal
   IntegerOctal
   IntegerBinary
-} derive(Eq, @debug.Debug)
+}
 pub fn IntegerLiteralKind::equal(Self, Self) -> Bool
 pub fn IntegerLiteralKind::not_equal(Self, Self) -> Bool
 pub fn IntegerLiteralKind::to_repr(Self) -> @debug.Repr
@@ -186,11 +191,12 @@ pub(all) struct LogicDefinitionView {
   body : Term
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LogicSymbolRoleView {
   Ordinary
   Constructor(Int32)
   Projection
-} derive(Eq, @debug.Debug)
+}
 pub fn LogicSymbolRoleView::equal(Self, Self) -> Bool
 pub fn LogicSymbolRoleView::not_equal(Self, Self) -> Bool
 pub fn LogicSymbolRoleView::to_repr(Self) -> @debug.Repr
@@ -230,28 +236,31 @@ pub(all) struct PrSymbolView {
   origin : @identity.Origin
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PropositionKind {
   Paxiom
   Plemma
   Pgoal
-} derive(Eq, @debug.Debug)
+}
 pub fn PropositionKind::equal(Self, Self) -> Bool
 pub fn PropositionKind::not_equal(Self, Self) -> Bool
 pub fn PropositionKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Quantifier {
   ForallQuantifier
   ExistsQuantifier
-} derive(Eq, @debug.Debug)
+}
 pub fn Quantifier::equal(Self, Self) -> Bool
 pub fn Quantifier::not_equal(Self, Self) -> Bool
 pub fn Quantifier::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RealLiteralKind {
   RealUnknown
   RealDecimal(Int64)
   RealHexadecimal(Int64)
-} derive(Eq, @debug.Debug)
+}
 pub fn RealLiteralKind::equal(Self, Self) -> Bool
 pub fn RealLiteralKind::not_equal(Self, Self) -> Bool
 pub fn RealLiteralKind::to_repr(Self) -> @debug.Repr
@@ -369,17 +378,19 @@ pub(all) enum TypeDefinitionView {
   Float(Int32, Int32)
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TypeDiagnostic {
   kind : TypeErrorKind
   span : @identity.SourceSpan?
   actual_type : Bytes?
   expected_type : Bytes?
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn TypeDiagnostic::equal(Self, Self) -> Bool
 pub fn TypeDiagnostic::not_equal(Self, Self) -> Bool
 pub fn TypeDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TypeErrorKind {
   ArityMismatch
   DuplicateTypeParameter
@@ -407,7 +418,7 @@ pub(all) enum TypeErrorKind {
   CyclicDefinition
   InvalidDeclaration
   EmptyDeclaration
-} derive(Eq, @debug.Debug)
+}
 pub fn TypeErrorKind::equal(Self, Self) -> Bool
 pub fn TypeErrorKind::not_equal(Self, Self) -> Bool
 pub fn TypeErrorKind::to_repr(Self) -> @debug.Repr

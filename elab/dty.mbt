@@ -94,15 +94,15 @@ fn write_semantic_ty_diagnostic(
   match ty.view() {
     TyVar(variable) => {
       output.write_byte(b'\'')
-      output.write_bytes(variable.name())
+      output.write_bytesview(variable.name())
     }
     TyApp(symbol, arguments) => {
-      output.write_bytes(symbol.name())
+      output.write_bytesview(symbol.name())
       if !arguments.is_empty() {
         output.write_byte(b'<')
         for index, argument in arguments {
           if index > 0 {
-            output.write_bytes(b", ")
+            output.write_bytesview(b", ")
           }
           write_semantic_ty_diagnostic(output, argument)
         }
@@ -122,12 +122,12 @@ fn write_dty_diagnostic(output : @buffer.Buffer, ty : Dty) -> Unit {
     }
     Known(semantic) => write_semantic_ty_diagnostic(output, semantic)
     App(symbol, arguments) => {
-      output.write_bytes(symbol.name())
+      output.write_bytesview(symbol.name())
       if !arguments.is_empty() {
         output.write_byte(b'<')
         for index, argument in arguments {
           if index > 0 {
-            output.write_bytes(b", ")
+            output.write_bytesview(b", ")
           }
           write_dty_diagnostic(output, argument)
         }
@@ -137,7 +137,7 @@ fn write_dty_diagnostic(output : @buffer.Buffer, ty : Dty) -> Unit {
     Arrow(parameter, result) => {
       output.write_byte(b'(')
       write_dty_diagnostic(output, parameter)
-      output.write_bytes(b" -> ")
+      output.write_bytesview(b" -> ")
       write_dty_diagnostic(output, result)
       output.write_byte(b')')
     }
@@ -170,11 +170,11 @@ fn application_actual_type(
       index < view.argument_types.length()
       index = index + 1 {
     write_semantic_ty_diagnostic(output, view.argument_types[index])
-    output.write_bytes(b" -> ")
+    output.write_bytesview(b" -> ")
   }
   match view.result_type {
     Some(result) => write_semantic_ty_diagnostic(output, result)
-    None => output.write_bytes(b"formula")
+    None => output.write_bytesview(b"formula")
   }
   output.to_bytes()
 }

@@ -1,19 +1,21 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 enum CliCommand {
   CheckCommand
   TaskCommand
   EmitSmtCommand
   ProveCommand
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 enum CliOutputMode {
   HumanOutput
   JsonOutput
   CanonicalJsonOutput
-} derive(Eq, Debug)
+}
 
 ///|
 struct CliOptions {

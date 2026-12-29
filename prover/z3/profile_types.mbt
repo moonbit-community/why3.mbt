@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Z3Printer {
   SmtV26
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TransformId {
   CounterexamplesDependentIntros
   InlineTrivial
@@ -22,7 +24,7 @@ pub(all) enum TransformId {
   DiscriminateIfPoly
   EliminateAlgebraicIfPoly
   EncodingSmtIfPoly
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn TransformId::canonical_name(self : TransformId) -> BytesView {
@@ -81,11 +83,12 @@ priv struct TheoryPrelude {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SyntaxKind {
   TypeSyntax
   LogicSyntax
   LiteralSyntax
-} derive(Eq, Debug)
+}
 
 ///|
 priv struct UnboundSyntaxEntry {
@@ -96,6 +99,7 @@ priv struct UnboundSyntaxEntry {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProverAnswerRule {
   RuleValid
   RuleInvalid
@@ -105,7 +109,7 @@ pub(all) enum ProverAnswerRule {
   RuleUnknown(Bytes)
   RuleFailure(Bytes)
   RuleHighFailure
-} derive(Eq, Debug)
+}
 
 ///|
 priv struct ResultRegexp {

@@ -3,6 +3,7 @@
 // MoonBit translation and semantic modifications recorded on 2026-07-21.
 
 ///|
+#derive(Eq)
 priv enum Keyword {
   Abstract
   Absurd
@@ -81,9 +82,10 @@ priv enum Keyword {
   Float
   Range
   Ref
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum Symbol {
   And
   Arrow
@@ -114,9 +116,10 @@ priv enum Symbol {
   LeftBrc
   RightBrc
   Semicolon
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 priv enum TokenKind {
   Lident(Bytes)
   CoreLident(Bytes)
@@ -139,7 +142,7 @@ priv enum TokenKind {
   Keyword(Keyword)
   Symbol(Symbol)
   Eof
-} derive(Eq)
+}
 
 ///|
 priv struct LocatedToken {

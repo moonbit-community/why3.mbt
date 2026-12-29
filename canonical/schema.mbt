@@ -9,9 +9,10 @@ pub fn canonical_schema_version() -> Int32 {
 ///|
 /// Exact compact JSON bytes for one canonical value. Every instance ends in
 /// exactly one LF and is therefore ready to hash.
+#derive(Eq, Debug)
 struct CanonicalJson {
   encoded : Bytes
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn CanonicalJson::bytes(self : CanonicalJson) -> BytesView {
@@ -64,21 +65,21 @@ fn write_json_string(buffer : @buffer.Buffer, text : BytesView) -> Unit {
   buffer.write_byte(b'"')
   for byte in text {
     match byte {
-      b'"' => buffer.write_bytes(b"\\\"")
-      b'\\' => buffer.write_bytes(b"\\\\")
-      b'\x08' => buffer.write_bytes(b"\\b")
-      b'\x0c' => buffer.write_bytes(b"\\f")
-      b'\n' => buffer.write_bytes(b"\\n")
-      b'\r' => buffer.write_bytes(b"\\r")
-      b'\t' => buffer.write_bytes(b"\\t")
+      b'"' => buffer.write_bytesview(b"\\\"")
+      b'\\' => buffer.write_bytesview(b"\\\\")
+      b'\x08' => buffer.write_bytesview(b"\\b")
+      b'\x0c' => buffer.write_bytesview(b"\\f")
+      b'\n' => buffer.write_bytesview(b"\\n")
+      b'\r' => buffer.write_bytesview(b"\\r")
+      b'\t' => buffer.write_bytesview(b"\\t")
       b'\x00'..<=b'\x1f' => {
         let value = byte.to_int()
-        buffer.write_bytes(b"\\u00")
+        buffer.write_bytesview(b"\\u00")
         buffer.write_byte(lowercase_hex_digits[value >> 4])
         buffer.write_byte(lowercase_hex_digits[value & 0x0f])
       }
       b'\x20'..<=b'\x7e' => buffer.write_byte(byte)
-      b'\x7f' => buffer.write_bytes(b"\\u007f")
+      b'\x7f' => buffer.write_bytesview(b"\\u007f")
       _ =>
         abort(
           "canonical JSON text must already be UTF-8; semantic Bytes use Hex",
@@ -96,7 +97,8 @@ fn CanonicalValue::write_json(
   match self {
     Text(text) => write_json_string(buffer, text)
     Hex(bytes) => write_json_string(buffer, bytes_to_lower_hex(bytes))
-    Boolean(value) => buffer.write_bytes(if value { b"true" } else { b"false" })
+    Boolean(value) =>
+      buffer.write_bytesview(if value { b"true" } else { b"false" })
     Signed(value) => buffer.write_string_utf8(value.to_string())
     Unsigned(value) => buffer.write_string_utf8(value.to_string())
     Decimal(value) => buffer.write_string_utf8(value.to_string())

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/prover"
 
 import {
@@ -17,30 +17,34 @@ pub fn prover_stream_limit_bytes() -> Int32
 pub fn validate_solver_seconds(Int32) -> Int32 raise ConfigError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ConfigError {
   ConfigError(ConfigDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn ConfigError::equal(Self, Self) -> Bool
 pub fn ConfigError::not_equal(Self, Self) -> Bool
 pub fn ConfigError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror MalformedProverOutput {
   MalformedProverOutput(MalformedProverOutputDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn MalformedProverOutput::equal(Self, Self) -> Bool
 pub fn MalformedProverOutput::not_equal(Self, Self) -> Bool
 pub fn MalformedProverOutput::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror OutputLimitExceeded {
   OutputLimitExceeded(OutputLimitDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn OutputLimitExceeded::equal(Self, Self) -> Bool
 pub fn OutputLimitExceeded::not_equal(Self, Self) -> Bool
 pub fn OutputLimitExceeded::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror ProcessError {
   ProcessError(ProcessDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn ProcessError::equal(Self, Self) -> Bool
 pub fn ProcessError::not_equal(Self, Self) -> Bool
 pub fn ProcessError::to_repr(Self) -> @debug.Repr
@@ -61,65 +65,73 @@ pub(all) struct CommandSpecView {
   stderr_limit_bytes : Int32
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ConfigDiagnostic {
   kind : ConfigErrorKind
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn ConfigDiagnostic::equal(Self, Self) -> Bool
 pub fn ConfigDiagnostic::not_equal(Self, Self) -> Bool
 pub fn ConfigDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ConfigErrorKind {
   InvalidTimeout
   InvalidCommand
   NonUtf8Path
-} derive(Eq, @debug.Debug)
+}
 pub fn ConfigErrorKind::equal(Self, Self) -> Bool
 pub fn ConfigErrorKind::not_equal(Self, Self) -> Bool
 pub fn ConfigErrorKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MalformedProverOutputDiagnostic {
   kind : MalformedProverOutputKind
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn MalformedProverOutputDiagnostic::equal(Self, Self) -> Bool
 pub fn MalformedProverOutputDiagnostic::not_equal(Self, Self) -> Bool
 pub fn MalformedProverOutputDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MalformedProverOutputKind {
   InvalidUtf8
   UnrecognizedOutput
-} derive(Eq, @debug.Debug)
+}
 pub fn MalformedProverOutputKind::equal(Self, Self) -> Bool
 pub fn MalformedProverOutputKind::not_equal(Self, Self) -> Bool
 pub fn MalformedProverOutputKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct OutputLimitDiagnostic {
   stream : ProverStream
   limit_bytes : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn OutputLimitDiagnostic::equal(Self, Self) -> Bool
 pub fn OutputLimitDiagnostic::not_equal(Self, Self) -> Bool
 pub fn OutputLimitDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ParentDeadlinePolicy {
   NoAutomaticDeadline
   DeadlineAfterSeconds(Int32)
-} derive(Eq, @debug.Debug)
+}
 pub fn ParentDeadlinePolicy::equal(Self, Self) -> Bool
 pub fn ParentDeadlinePolicy::not_equal(Self, Self) -> Bool
 pub fn ParentDeadlinePolicy::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ProcessDiagnostic {
   kind : ProcessErrorKind
   exit_code : Int32?
   signal : Bytes?
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn ProcessDiagnostic::equal(Self, Self) -> Bool
 pub fn ProcessDiagnostic::not_equal(Self, Self) -> Bool
 pub fn ProcessDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProcessErrorKind {
   ExecutableNotFound
   SpawnFailed
@@ -129,19 +141,21 @@ pub(all) enum ProcessErrorKind {
   UnclassifiedExit
   SignaledProcess
   Cancelled
-} derive(Eq, @debug.Debug)
+}
 pub fn ProcessErrorKind::equal(Self, Self) -> Bool
 pub fn ProcessErrorKind::not_equal(Self, Self) -> Bool
 pub fn ProcessErrorKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProcessExitStatus {
   Exited(Int32)
   Signaled(Bytes)
-} derive(Eq, @debug.Debug)
+}
 pub fn ProcessExitStatus::equal(Self, Self) -> Bool
 pub fn ProcessExitStatus::not_equal(Self, Self) -> Bool
 pub fn ProcessExitStatus::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProverResult {
   Valid
   Invalid
@@ -149,22 +163,24 @@ pub(all) enum ProverResult {
   Timeout
   OutOfMemory
   StepLimitExceeded
-} derive(Eq, @debug.Debug)
+}
 pub fn ProverResult::equal(Self, Self) -> Bool
 pub fn ProverResult::not_equal(Self, Self) -> Bool
 pub fn ProverResult::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProverStream {
   StandardOutput
   StandardError
-} derive(Eq, @debug.Debug)
+}
 pub fn ProverStream::equal(Self, Self) -> Bool
 pub fn ProverStream::not_equal(Self, Self) -> Bool
 pub fn ProverStream::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ProverTransport {
   StandardInput
-} derive(Eq, @debug.Debug)
+}
 pub fn ProverTransport::equal(Self, Self) -> Bool
 pub fn ProverTransport::not_equal(Self, Self) -> Bool
 pub fn ProverTransport::to_repr(Self) -> @debug.Repr

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/canonical"
 
 import {
@@ -88,7 +88,8 @@ pub fn sha256_hex(BytesView) -> Bytes
 // Errors
 
 // Types and methods
-type CanonicalJson derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type CanonicalJson
 pub fn CanonicalJson::bytes(Self) -> BytesView
 pub fn CanonicalJson::equal(Self, Self) -> Bool
 pub fn CanonicalJson::not_equal(Self, Self) -> Bool

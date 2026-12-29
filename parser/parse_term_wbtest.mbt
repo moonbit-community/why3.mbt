@@ -185,7 +185,7 @@ test "term if, pattern let, logic-function let, and match build exact control no
     is Tlet(
       { name: b"x", .. },
       { desc: Tcast({ desc: Tident(Qident({ name: b"v", .. })), .. }, _), .. },
-      _
+      _,
     ),
   )
   let complex_let = parse_term_entry(b"let (Some x : t) = v in b")
@@ -263,7 +263,7 @@ test "term function literals preserve the final redundant comparison and sequenc
   guard one.desc
     is Tattr(
       Text(attribute),
-      { desc: Tquant(DTlambda, [binder], [], branch), .. }
+      { desc: Tquant(DTlambda, [binder], [], branch), .. },
     ) else {
     fail("expected attributed term function literal")
   }
@@ -280,7 +280,7 @@ test "term function literals preserve the final redundant comparison and sequenc
   guard default_only.desc
     is Tattr(
       _,
-      { desc: Tquant(DTlambda, [default_binder], [], default_body), .. }
+      { desc: Tquant(DTlambda, [default_binder], [], default_body), .. },
     ) else {
     fail("expected default-only function literal")
   }
@@ -293,7 +293,7 @@ test "term function literals preserve the final redundant comparison and sequenc
   guard sequence.desc
     is Tattr(
       _,
-      { desc: Tquant(_, _, _, { desc: Tif(condition, _, _), .. }), .. }
+      { desc: Tquant(_, _, _, { desc: Tif(condition, _, _), .. }), .. },
     ) else {
     fail("expected sequence function literal")
   }
@@ -323,11 +323,11 @@ test "unsupported epsilon and non-associative postfixes report structured errors
       {
         desc: Tidapp(
           Qident({ name: b"infix +", .. }),
-          [{ desc: Tat(_, { name: b"L", .. }), .. }, _]
+          [{ desc: Tat(_, { name: b"L", .. }), .. }, _],
         ),
         ..
       },
-      { name: b"M", .. }
+      { name: b"M", .. },
     ),
   )
 }

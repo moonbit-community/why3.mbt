@@ -11,4 +11,5 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
+  "moonbitlang/core/string",
 }

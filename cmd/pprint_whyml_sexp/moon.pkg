@@ -4,10 +4,13 @@ import {
   "moonbit-community/why3/parser",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
-  "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/async/stdio",
 }
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
 
 supported_targets = "+native"
 

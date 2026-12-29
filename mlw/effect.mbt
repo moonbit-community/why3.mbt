@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProgramTermination {
   Total
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProgramMask {
   Visible
   Ghost
-} derive(Eq, Debug)
+}
 
 ///|
 struct Effect {

@@ -510,10 +510,10 @@ fn derive_printer_entries(
 
 ///|
 fn profile_payload() -> Bytes {
-  let buffer = @buffer.Buffer(size_hint=984000)
+  let buffer = @buffer.Buffer(capacity=984000)
   for shard in generated_z3_profile_shards() {
     for chunk in shard {
-      buffer.write_bytes(chunk)
+      buffer.write_bytesview(chunk)
     }
   }
   buffer.to_bytes()

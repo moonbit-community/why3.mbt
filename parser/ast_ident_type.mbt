@@ -3,25 +3,29 @@
 // MoonBit translation and semantic modifications recorded on 2026-07-21.
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Attribute {
   Text(Bytes)
   Position(Span)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Ident {
   name : Bytes
   attributes : Array[Attribute]
   span : Span
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum QualId {
   Qident(Ident)
   Qdot(QualId, Ident)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Pty {
   PTtyvar(Ident)
   PTtyapp(QualId, Array[Pty])
@@ -31,15 +35,17 @@ pub(all) enum Pty {
   PTscope(QualId, Pty)
   PTparen(Pty)
   PTpure(Pty)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct Pattern {
   desc : PatternDesc
   span : Span
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PatternDesc {
   Pwild
   Pvar(Ident)
@@ -52,17 +58,18 @@ pub(all) enum PatternDesc {
   Pscope(QualId, Pattern)
   Pparen(Pattern)
   Pghost(Pattern)
-} derive(Debug, Eq)
+}
 
 ///|
 /// A logical binder. Why3's Ptree deliberately permits an anonymous,
 /// untyped binder for syntax such as `fun _ -> value`.
+#derive(Debug, Eq)
 pub struct Binder {
   span : Span
   ident : Ident?
   ghost : Bool
   binder_type : Pty?
-} derive(Debug, Eq)
+}
 
 ///|
 fn make_binder(
@@ -76,9 +83,10 @@ fn make_binder(
 
 ///|
 /// A program parameter always has a type, even when it is anonymous.
+#derive(Debug, Eq)
 pub(all) struct Param {
   span : Span
   ident : Ident?
   ghost : Bool
   param_type : Pty
-} derive(Debug, Eq)
+}

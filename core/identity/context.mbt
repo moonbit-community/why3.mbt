@@ -19,9 +19,10 @@ struct SemanticId {
 ///|
 /// Raised when semantic objects from different compilation contexts are
 /// combined.
+#derive(Eq, Debug)
 pub(all) suberror ContextMismatch {
   ContextMismatch(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Creates a fresh compilation context. Allocation through one context is
