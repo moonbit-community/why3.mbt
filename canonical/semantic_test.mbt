@@ -47,7 +47,7 @@ test "exact integer real and byte-string canonical constants" {
     @canonical.encode_constant(
       @logic.Constant::integer(
         IntegerHexadecimal,
-        BigInt::from_string("123456789012345678901234567890"),
+        @string.parse_bigint("123456789012345678901234567890"),
       ),
     ).bytes(),
     b"[\"ConstantInt\",\"ILitHex\",123456789012345678901234567890]\n",

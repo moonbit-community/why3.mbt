@@ -8,17 +8,19 @@
 const DEFAULT_MAX_NESTING : Int32 = 256
 
 ///|
+#derive(Debug)
 priv struct SyntaxFailureInfo {
   token_index : Int32
   span : Span
   actual : String
   expected : Array[String]
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 priv suberror SyntaxFailure {
   SyntaxFailure(SyntaxFailureInfo)
-} derive(Debug)
+}
 
 ///|
 fn SyntaxFailureInfo::merge(

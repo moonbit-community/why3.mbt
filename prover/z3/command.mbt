@@ -7,9 +7,9 @@ fn decimal_bytes(value : Int32) -> Bytes {
 
 ///|
 fn z3_time_argument(seconds : Int32) -> Bytes {
-  let buffer = @buffer.Buffer(size_hint=12)
-  buffer.write_bytes(b"-T:")
-  buffer.write_bytes(decimal_bytes(seconds))
+  let buffer = @buffer.Buffer(capacity=12)
+  buffer.write_bytesview(b"-T:")
+  buffer.write_bytesview(decimal_bytes(seconds))
   buffer.to_bytes()
 }
 

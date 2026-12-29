@@ -110,7 +110,7 @@ pub fn encode_prepared_call_record(
   buffer.write_string_utf8(info.ordinal.to_string())
   write_record_text_field(buffer, b"stage", b"prepared-call", false)
   write_canonical_field(buffer, encode_prepared_call(call))
-  buffer.write_bytes(b"}\n")
+  buffer.write_bytesview(b"}\n")
   buffer.to_bytes()
 }
 
@@ -157,6 +157,6 @@ pub fn encode_prover_result_record(
   buffer.write_string_utf8(info.ordinal.to_string())
   write_record_text_field(buffer, b"stage", b"prover-result", false)
   write_canonical_field(buffer, encode_prover_result(result))
-  buffer.write_bytes(b"}\n")
+  buffer.write_bytesview(b"}\n")
   buffer.to_bytes()
 }

@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ProgramTypeArgumentFlag {
   frozen : Bool
   exposed : Bool
   liable : Bool
   fixed : Bool
   visible : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct ProgramTypeFlags {
   nonfree : Bool
   private_ : Bool
@@ -17,7 +19,7 @@ pub(all) struct ProgramTypeFlags {
   fragile : Bool
   argument_flags : Array[ProgramTypeArgumentFlag]
   region_flags : Array[ProgramTypeArgumentFlag]
-} derive(Eq, Debug)
+}
 
 ///|
 pub(all) enum ProgramTypeDefinition {

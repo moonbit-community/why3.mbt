@@ -48,7 +48,7 @@ fn write_canonical_field(
   guard bytes.length() > 0 && bytes[bytes.length() - 1] == b'\n' else {
     abort("canonical semantic payload must end in exactly one LF")
   }
-  buffer.write_bytes(bytes[:bytes.length() - 1])
+  buffer.write_bytesview(bytes[:bytes.length() - 1])
 }
 
 ///|
@@ -92,7 +92,7 @@ pub fn encode_typed_theory_record(
   )
   write_record_text_field(buffer, b"stage", b"typed-semantic", false)
   write_canonical_field(buffer, encode_theory(theory))
-  buffer.write_bytes(b"}\n")
+  buffer.write_bytesview(b"}\n")
   buffer.to_bytes()
 }
 
@@ -113,7 +113,7 @@ pub fn encode_typed_module_record(
   )
   write_record_text_field(buffer, b"stage", b"typed-program", false)
   write_canonical_field(buffer, encode_pmodule(pmodule))
-  buffer.write_bytes(b"}\n")
+  buffer.write_bytesview(b"}\n")
   buffer.to_bytes()
 }
 
@@ -173,6 +173,6 @@ pub fn encode_task_checkpoint_record(
   buffer.write_string_utf8(goal_ordinal.to_string())
   write_record_text_field(buffer, b"stage", stage, false)
   write_canonical_field(buffer, encode_task(task))
-  buffer.write_bytes(b"}\n")
+  buffer.write_bytesview(b"}\n")
   buffer.to_bytes()
 }

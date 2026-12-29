@@ -34,9 +34,9 @@ fn signal_name(number : Int32) -> Bytes {
     6 => b"SIGABRT"
     11 => b"SIGSEGV"
     _ => {
-      let buffer = @buffer.Buffer(size_hint=16)
-      buffer.write_bytes(b"SIGNAL:")
-      buffer.write_bytes(@utf8.encode(number.to_string()))
+      let buffer = @buffer.Buffer(capacity=16)
+      buffer.write_bytesview(b"SIGNAL:")
+      buffer.write_bytesview(@utf8.encode(number.to_string()))
       buffer.to_bytes()
     }
   }
@@ -157,7 +157,7 @@ pub async fn NativeRunner::run(
   self : NativeRunner,
   query : BytesView,
 ) -> NativeRunOutcome {
-  try {
+  let result = @async.handle_cancellation(() => {
     let query = query.to_owned()
     let policy = self.command.view().parent_deadline_policy
     match policy {
@@ -172,14 +172,15 @@ pub async fn NativeRunner::run(
           err => raise err
         }
     }
-  } catch {
-    err if @async.is_cancellation_error(err) =>
+  })
+  match result {
+    Some(outcome) => outcome
+    None =>
       raise @prover.ProcessError({
         kind: @prover.Cancelled,
         exit_code: None,
         signal: None,
         message: "prover invocation was cancelled",
       })
-    err => raise err
   }
 }

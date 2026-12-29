@@ -34,12 +34,13 @@ priv enum TypeDefinition {
 /// Trusted primitive classes needed to validate exact literals. The marker is
 /// semantic metadata attached only by the snapshot decoder; canonical identity
 /// still comes from the symbol and its origin.
+#derive(Eq, Debug)
 pub(all) enum BuiltinTypeKind {
   BuiltinInteger
   BuiltinReal
   BuiltinBoolean
   BuiltinString
-} derive(Eq, Debug)
+}
 
 ///|
 /// A semantically identified type constructor. Its definition and parameter

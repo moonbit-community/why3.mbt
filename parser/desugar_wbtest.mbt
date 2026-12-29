@@ -150,7 +150,7 @@ test "term function-literal reduction preserves default-only and redundant-last 
   guard literal.desc
     is Tattr(
       Text(attribute),
-      { desc: Tquant(DTlambda, [binder], [], branch), span: lambda_span, }
+      { desc: Tquant(DTlambda, [binder], [], branch), span: lambda_span, },
     ) else {
     fail("expected function literal lambda")
   }
@@ -168,7 +168,7 @@ test "term function-literal reduction preserves default-only and redundant-last 
     is Tinfix(
       { desc: Tident(Qident({ name: b"x'x", .. })), .. },
       { name: b"infix =", span, .. },
-      _
+      _,
     ) &&
     span == key.span,
   )
@@ -295,16 +295,16 @@ test "ghost push and expression pattern-let follow the exact recursive branches"
                   ..
                 },
                 _,
-                false
+                false,
               ),
               ..
             },
-            _
+            _,
           ),
           ..
         },
         { desc: Pvar({ name: b"y", .. }), .. },
-      ]
+      ],
     ),
   )
   let constructor_pattern = Pattern::{
@@ -402,13 +402,13 @@ test "assignment lowering handles references, arbitrary unary calls, arrays, and
           {
             desc: Eattr(
               Text(b"second"),
-              { desc: Eassign(items), span: inner_span, }
+              { desc: Eassign(items), span: inner_span, },
             ),
             span: middle_span,
-          }
+          },
         ),
         span: outer_span,
-      }
+      },
     ) else {
     fail("expected hoisted assignment attributes")
   }
@@ -477,7 +477,7 @@ test "any witness preconditions unfold simple posts and right-associate conjunct
       {
         desc: Tattr(
           Text(attribute),
-          { desc: Tquant(DTexists, [binder], [], conjunction), .. }
+          { desc: Tquant(DTexists, [binder], [], conjunction), .. },
         ),
         ..
       },
@@ -497,7 +497,7 @@ test "any witness preconditions unfold simple posts and right-associate conjunct
     is Tbinop(
       { desc: Tlet({ name: b"x", .. }, _, _), .. },
       DTandAsym,
-      { desc: Tlet({ name: b"_", .. }, { desc: Tcast(_, _), .. }, _), .. }
+      { desc: Tlet({ name: b"_", .. }, { desc: Tcast(_, _), .. }, _), .. },
     ),
   )
   let tuple = Pattern::{
@@ -559,22 +559,22 @@ test "expression function literals reproduce proxy names and fold-left let order
                           false,
                           RKnone,
                           range0_value,
-                          { desc: Efun(_, _, _, _, _, body), .. }
+                          { desc: Efun(_, _, _, _, _, body), .. },
                         ),
                         ..
-                      }
+                      },
                     ),
                     ..
-                  }
+                  },
                 ),
                 ..
-              }
+              },
             ),
             ..
-          }
+          },
         ),
         ..
-      }
+      },
     ) else {
     fail("expected proxy let tree")
   }
@@ -596,10 +596,10 @@ test "expression function literals reproduce proxy names and fold-left let order
         desc: Eif(
           _,
           { desc: Eident(Qident({ name: b"r'i1", .. })), .. },
-          { desc: Eident(Qident({ name: b"def'e", .. })), .. }
+          { desc: Eident(Qident({ name: b"def'e", .. })), .. },
         ),
         ..
-      }
+      },
     ),
   )
 }
@@ -633,17 +633,17 @@ test "label traversal reaches only the first loop through allowed wrappers" {
                   _,
                   _,
                   _,
-                  { desc: Eoptexn({ name: b"L'Continue", .. }, _, _), .. }
+                  { desc: Eoptexn({ name: b"L'Continue", .. }, _, _), .. },
                 ),
                 ..
-              }
+              },
             ),
             ..
           },
-          actual_right
+          actual_right,
         ),
         ..
-      }
+      },
     ) else {
     fail("expected labeled loop exceptions")
   }

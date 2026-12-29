@@ -1,0 +1,262 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/path",
+}
+----
+
+// SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
+
+///|
+suberror ScriptError {
+  ScriptError(String)
+}
+
+///|
+fn bytes_to_hex(bytes : Bytes) -> String {
+  let digits = "0123456789abcdef"
+  let buf = StringBuilder(capacity=bytes.length() * 2)
+  for i in 0..<bytes.length() {
+    let b = bytes[i].to_int()
+    buf.write_char(
+      digits.code_unit_at((b >> 4) & 0xF).to_int().unsafe_to_char(),
+    )
+    buf.write_char(digits.code_unit_at(b & 0xF).to_int().unsafe_to_char())
+  }
+  buf.to_string()
+}
+
+///|
+fn sha256_str(value : String) -> String {
+  bytes_to_hex(@sha256.sum256(@utf8.encode(value)[:]))
+}
+
+///|
+fn jstr(s : String) -> Json {
+  Json::string(s)
+}
+
+///|
+fn jnum(n : Int32) -> Json {
+  Json::number(n.to_double())
+}
+
+///|
+fn jarr(items : Array[Json]) -> Json {
+  Json::array(items)
+}
+
+///|
+fn make_vector(
+  name : String,
+  purpose : String,
+  abstract_input : Json,
+  canonical : Json,
+) -> Json {
+  let canonical_bytes_utf8 = canonical.stringify() + "\n"
+  Json::object({
+    "name": jstr(name),
+    "purpose": jstr(purpose),
+    "abstractInput": abstract_input,
+    "canonical": canonical,
+    "canonicalBytesUtf8": jstr(canonical_bytes_utf8),
+    "canonicalSha256": jstr(sha256_str(canonical_bytes_utf8)),
+  })
+}
+
+///|
+fn render_canonical_vectors(kind : String) -> String raise ScriptError {
+  if kind != "schema" {
+    raise ScriptError("unknown canonical vector set \{kind}")
+  }
+  let vectors : Array[Json] = [
+    make_vector(
+      "bytes-are-lowercase-hex-without-utf8-decoding",
+      "Raw identifier bytes remain lossless, including invalid UTF-8.",
+      Json::object({
+        "bytes": jarr([jnum(0x00), jnum(0xc3), jnum(0xa9), jnum(0xff)]),
+      }),
+      jarr([jstr("bytes"), jstr("00c3a9ff")]),
+    ),
+    make_vector(
+      "option-none-has-an-explicit-sentinel",
+      "An absent field cannot disappear from a canonical node.",
+      Json::object({ "option": Json::null() }),
+      jarr([jstr("none")]),
+    ),
+    make_vector(
+      "option-some-wraps-the-value",
+      "Some(value) remains distinct from value and from None.",
+      Json::object({ "option": Json::object({ "bytes": jarr([jnum(0x41)]) }) }),
+      jarr([jstr("some"), jarr([jstr("bytes"), jstr("41")])]),
+    ),
+    make_vector(
+      "semantic-map-sorts-by-canonical-byte-key",
+      "Map insertion order cannot affect canonical output.",
+      Json::object({
+        "insertionOrder": jarr([
+          jarr([jstr("62"), jstr("b")]),
+          jarr([jstr("6161"), jstr("aa")]),
+          jarr([jstr("00"), jstr("zero")]),
+          jarr([jstr("61"), jstr("a")]),
+        ]),
+      }),
+      jarr([
+        jstr("map"),
+        jarr([
+          jarr([jstr("00"), jstr("zero")]),
+          jarr([jstr("61"), jstr("a")]),
+          jarr([jstr("6161"), jstr("aa")]),
+          jarr([jstr("62"), jstr("b")]),
+        ]),
+      ]),
+    ),
+    make_vector(
+      "global-symbols-number-at-first-preorder-encounter",
+      "A reference before declaration owns index zero; equal names do not merge identities.",
+      Json::object({
+        "events": jarr([
+          jarr([jstr("reference"), jstr("logic-symbol-A-named-x")]),
+          jarr([jstr("declaration"), jstr("logic-symbol-A-named-x")]),
+          jarr([jstr("declaration"), jstr("logic-symbol-B-named-x")]),
+        ]),
+      }),
+      jarr([
+        jstr("events"),
+        jarr([
+          jarr([jstr("reference"), jarr([jstr("logic"), jnum(0)]), jstr("78")]),
+          jarr([jstr("declaration"), jarr([jstr("logic"), jnum(0)]), jstr("78")]),
+          jarr([jstr("declaration"), jarr([jstr("logic"), jnum(1)]), jstr("78")]),
+        ]),
+      ]),
+    ),
+    make_vector(
+      "bound-variables-use-de-bruijn-indices",
+      "Binder spelling and runtime identity do not affect canonical output.",
+      jstr("forall x. exists y. pair(x,y)"),
+      jarr([
+        jstr("forall"),
+        jarr([jarr([jstr("type"), jstr("int")])]),
+        jarr([
+          jstr("exists"),
+          jarr([jarr([jstr("type"), jstr("int")])]),
+          jarr([
+            jstr("app"),
+            jstr("pair"),
+            jarr([
+              jarr([jstr("bound"), jnum(1)]),
+              jarr([jstr("bound"), jnum(0)]),
+            ]),
+          ]),
+        ]),
+      ]),
+    ),
+    make_vector(
+      "clone-witness-preserves-source-and-sorts-instantiations",
+      "Clone history cannot collapse into its expanded declarations.",
+      Json::object({
+        "source": jstr("theory-key-T"),
+        "sourceItemIdentity": jnum(7),
+        "typeInstantiationInsertionOrder": jarr([
+          jarr([jstr("62"), jstr("int")]),
+          jarr([jstr("61"), jstr("bool")]),
+        ]),
+      }),
+      jarr([
+        jstr("CloneWitness"),
+        jarr([jstr("theory-key"), jstr("54")]),
+        jnum(7),
+        jarr([jarr([jstr("61"), jstr("bool")]), jarr([jstr("62"), jstr("int")])]),
+        jarr([]),
+        jarr([]),
+      ]),
+    ),
+    make_vector(
+      "generated-origin-carries-stage-but-no-context-token",
+      "SMT alpha normalization is eligible only for explicit generated provenance.",
+      Json::object({
+        "contextToken": jstr("must-not-serialize"),
+        "origin": Json::object({
+          "kind": jstr("Generated"),
+          "stage": jstr("wp"),
+          "displayNameBytes": jarr([jnum(0x76), jnum(0x63)]),
+        }),
+      }),
+      jarr([
+        jstr("Origin.Generated"),
+        jstr("wp"),
+        jstr("7663"),
+        jarr([jstr("none")]),
+        jarr([]),
+      ]),
+    ),
+  ]
+  let root = Json::object({
+    "schemaVersion": jnum(1),
+    "canonicalSchemaVersion": jnum(2),
+    "hashInputIncludesFinalLf": Json::boolean(true),
+    "vectors": jarr(vectors),
+  })
+  root.stringify(indent=2) + "\n"
+}
+
+///|
+async fn run_script() -> Unit {
+  let raw_args = @env.args()
+  let argv : Array[String] = []
+  for i in 1..<raw_args.length() {
+    argv.push(raw_args[i])
+  }
+  if argv.length() == 0 ||
+    argv[0] != "schema" ||
+    (
+      argv.length() != 1 &&
+      (argv.length() != 3 || (argv[1] != "--output" && argv[1] != "--check"))
+    ) {
+    raise ScriptError(
+      "usage: generate_canonical_vectors.mbtx schema [--output PATH | --check PATH]",
+    )
+  }
+  let kind = argv[0]
+  let rendered = render_canonical_vectors(kind)
+  if argv.length() == 1 {
+    @stdio.stdout.text.write(rendered)
+  } else {
+    let target = @path.Path(argv[2]).resolve().to_string() catch {
+        _ => argv[2]
+      }
+    if argv[1] == "--output" {
+      @fs.write_text(target, rendered)
+    } else {
+      let existing = @fs.read_text(target)
+      if existing != rendered {
+        raise ScriptError(
+          "\{target} does not match generated \{kind} canonical vectors",
+        )
+      }
+    }
+  }
+}
+
+///|
+fn main {
+  run_script() catch {
+    ScriptError(msg) => {
+      @stdio.stderr.text.write("generate_canonical_vectors: \{msg}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+    err => {
+      @stdio.stderr.text.write("generate_canonical_vectors: \{err}\n") catch {
+        _ => ()
+      }
+      @env.exit(1)
+    }
+  }
+}

@@ -39,6 +39,6 @@ pub fn encode_smt_token_record(
   buffer.write_string_utf8(goal_ordinal.to_string())
   write_record_text_field(buffer, b"stage", b"smt-token-stream", false)
   write_canonical_field(buffer, encode_smt_token_stream(stream))
-  buffer.write_bytes(b"}\n")
+  buffer.write_bytesview(b"}\n")
   buffer.to_bytes()
 }

@@ -63,8 +63,8 @@ test "AST declarations: exact numeric and arbitrary-byte payloads" {
     invariant: { terms: [], },
     witness: None,
     definition: TDrange(
-      BigInt::from_string("-999999999999999999999999"),
-      BigInt::from_string("999999999999999999999999"),
+      @string.parse_bigint("-999999999999999999999999"),
+      @string.parse_bigint("999999999999999999999999"),
     ),
   }
   let meta = Dmeta(declaration_test_ident(b"meta\xff", 1), [
@@ -74,7 +74,7 @@ test "AST declarations: exact numeric and arbitrary-byte payloads" {
   let file = Decls([Dtype([type_decl]), meta])
   guard file
     is Decls(
-      [Dtype([{ definition: TDrange(lower, upper), .. }]), Dmeta(_, args)]
+      [Dtype([{ definition: TDrange(lower, upper), .. }]), Dmeta(_, args)],
     ) else {
     fail("unexpected declaration tree")
   }
@@ -250,11 +250,11 @@ test "abstract, scoped alias, range, and float type definitions are distinct" {
         {
           visibility: Private,
           definition: TDalias(
-            PTtyapp(Qdot(Qident({ name: b"M", .. }), { name: b"t", .. }), [])
+            PTtyapp(Qdot(Qident({ name: b"M", .. }), { name: b"t", .. }), []),
           ),
           ..
         },
-      ]
+      ],
     ),
   )
   let numeric = parse_decl_entry(
@@ -285,7 +285,7 @@ test "logic declarations enforce main forms and retain with-clause locations" {
           definition: Some({ desc: Tconst(ConstInt(_)), .. }),
           ..
         },
-      ]
+      ],
     ),
   )
   let function = parse_decl_entry(
@@ -304,7 +304,7 @@ test "logic declarations enforce main forms and retain with-clause locations" {
   assert_true(
     parse_decl_entry(b"predicate p (x : int) = true")
     is Dlogic(
-      [{ return_type: None, definition: Some({ desc: Ttrue, .. }), .. }]
+      [{ return_type: None, definition: Some({ desc: Ttrue, .. }), .. }],
     ),
   )
   assert_true(
@@ -359,7 +359,7 @@ test "program declarations distinguish routines, constants, references, and recu
       { name: b"p", .. },
       true,
       RKpred,
-      { desc: Eany([_], _, _, _, _, _), .. }
+      { desc: Eany([_], _, _, _, _, _), .. },
     ),
   )
   let reference = parse_decl_entry(b"val ref state : int")
@@ -430,7 +430,7 @@ test "meta declarations preserve every argument category and checked integers" {
         Mval(_),
         Mstr(bytes),
         Mint(maximum),
-      ]
+      ],
     ) else {
     fail("expected complete meta argument list")
   }
@@ -616,7 +616,7 @@ test "a valueless return stops before the following let declaration" {
           ],
           ..
         },
-      ]
+      ],
     ) else {
     fail("expected two independent let declarations")
   }
@@ -634,7 +634,7 @@ test "a leading declaration selects top-level Decls mode" {
         Dscope(_, false, _, [Duseimport(_, true, [_])]),
         Dmeta(_, []),
         Dlet(_, false, RKnone, _),
-      ]
+      ],
     ) else {
     fail("expected top-level declaration file")
   }

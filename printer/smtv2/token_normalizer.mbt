@@ -1,21 +1,23 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SmtTokenKind {
   LeftParenthesis
   RightParenthesis
   Atom
   QuotedSymbol
   StringLiteral
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct SmtToken {
   kind : SmtTokenKind
   bytes : Bytes
   start : Int32
   end : Int32
-} derive(Eq, Debug)
+}
 
 ///|
 fn smt_space(byte : Byte) -> Bool {
@@ -127,9 +129,9 @@ pub fn NormalizedSmtTokens::tokens(
 ///|
 fn generated_token(stage : @identity.GeneratedStage, ordinal : Int32) -> Bytes {
   let output = @buffer.Buffer()
-  output.write_bytes(b"$generated[")
-  output.write_bytes(stage.canonical_name())
-  output.write_bytes(b"][")
+  output.write_bytesview(b"$generated[")
+  output.write_bytesview(stage.canonical_name())
+  output.write_bytesview(b"][")
   output.write_string_utf8(ordinal.to_string())
   output.write_byte(b']')
   output.to_bytes()

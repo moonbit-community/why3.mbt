@@ -3,6 +3,7 @@
 ///|
 /// Stable stages that may introduce generated identifiers. New stages are
 /// added deliberately alongside canonical vectors.
+#derive(Eq, Debug)
 pub(all) enum GeneratedStage {
   DriverUpdate
   CounterexamplesDependentIntros
@@ -27,7 +28,7 @@ pub(all) enum GeneratedStage {
   Guards
   EncodingSmtIfPoly
   Wp
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn GeneratedStage::canonical_name(self : GeneratedStage) -> BytesView {
@@ -61,6 +62,7 @@ pub fn GeneratedStage::canonical_name(self : GeneratedStage) -> BytesView {
 ///|
 /// Source metadata independent of the parser package. Paths remain raw bytes;
 /// byte offsets and logical line/column positions are stored separately.
+#derive(Eq, Debug)
 struct SourceSpan {
   relative_path : Bytes
   start_byte : Int32
@@ -69,9 +71,10 @@ struct SourceSpan {
   start_column : Int64
   end_line : Int64
   end_column : Int64
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct SourceSpanView {
   relative_path : Bytes
   start_byte : Int32
@@ -80,7 +83,7 @@ pub(all) struct SourceSpanView {
   start_column : Int64
   end_line : Int64
   end_column : Int64
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn SourceSpan::new(
@@ -120,34 +123,38 @@ pub fn SourceSpan::view(self : SourceSpan) -> SourceSpanView {
 /// Provenance, display name, location/snapshot identity, and attributes for a
 /// semantic object. Only the generated variant is eligible for SMT alpha
 /// normalization.
+#derive(Eq, Debug)
 struct Origin {
   kind : OriginKind
   display_name : Bytes
   source_span : SourceSpan?
   snapshot_key : SnapshotSymbolKey?
   attributes : SemanticAttributes
-} derive(Eq, Debug)
+}
 
 ///|
 /// Opaque origin classification.
+#derive(Eq, Debug)
 struct OriginKind {
   tag : Int32
   generated_stage : GeneratedStage?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum OriginKindView {
   UserKind
   SnapshotKind
   GeneratedKind(GeneratedStage)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum OriginView {
   UserOrigin(Bytes, SourceSpan?, ArrayView[Bytes])
   SnapshotOrigin(Bytes, SnapshotSymbolKey, ArrayView[Bytes])
   GeneratedOrigin(GeneratedStage, Bytes, SourceSpan?, ArrayView[Bytes])
-} derive(Eq, Debug)
+}
 
 ///|
 fn user_origin_kind() -> OriginKind {

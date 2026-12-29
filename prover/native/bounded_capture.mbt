@@ -6,7 +6,7 @@ async fn bounded_capture(
   stream : @prover.ProverStream,
   limit_bytes : Int32,
 ) -> Bytes {
-  let buffer = @buffer.Buffer(size_hint=limit_bytes)
+  let buffer = @buffer.Buffer(capacity=limit_bytes)
   let mut captured = 0
   for ;; {
     let remaining = limit_bytes - captured
@@ -33,7 +33,7 @@ async fn bounded_capture(
         if bytes.length() > remaining {
           raise @prover.OutputLimitExceeded({ stream, limit_bytes, })
         }
-        buffer.write_bytes(bytes)
+        buffer.write_bytesview(bytes)
         captured = captured + bytes.length()
       }
     }

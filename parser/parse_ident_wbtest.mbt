@@ -226,7 +226,7 @@ fn make_repeated_source(
   count : Int32,
 ) -> Bytes {
   let builder = StringBuilder(
-    size_hint=(item.length() + separator.length()) * count,
+    capacity=(item.length() + separator.length()) * count,
   )
   for index = 0; index < count; index = index + 1 {
     if index > 0 {

@@ -28,6 +28,17 @@ fn json_string(value : Json, path : String) -> String raise SnapshotError {
 }
 
 ///|
+fn json_bigint(
+  value : Json,
+  path : String,
+) -> @bigint.BigInt raise SnapshotError {
+  let text = json_string(value, path)
+  @string.parse_bigint(text) catch {
+    _ => fail_snapshot(MalformedSnapshot, path, "expected an integer string")
+  }
+}
+
+///|
 fn json_bool(value : Json, path : String) -> Bool raise SnapshotError {
   match value {
     True => true

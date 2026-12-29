@@ -3,46 +3,52 @@
 // MoonBit translation and semantic modifications recorded on 2026-07-21.
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum IntLiteralKind {
   ILitUnk
   ILitDec
   ILitHex
   ILitOct
   ILitBin
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct IntConstant {
   kind : IntLiteralKind
   value : BigInt
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub struct RealValue {
   significand : BigInt
   pow2 : BigInt
   pow5 : BigInt
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RealLiteralKind {
   RLitUnk
   RLitDec(Int64)
   RLitHex(Int64)
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) struct RealConstant {
   kind : RealLiteralKind
   value : RealValue
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Constant {
   ConstInt(IntConstant)
   ConstReal(RealConstant)
   ConstStr(Bytes)
-} derive(Debug, Eq)
+}
 
 ///|
 pub fn RealValue::significand(self : RealValue) -> BigInt {

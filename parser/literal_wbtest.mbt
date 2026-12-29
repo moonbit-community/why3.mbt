@@ -97,15 +97,16 @@ test "literal: zero and long significand normalization" {
 test "literal: OCaml int boundaries" {
   let span = literal_test_span()
   assert_eq(
-    checked_ocaml_int(BigInt::from_string("-4611686018427387904"), span),
+    checked_ocaml_int(@string.parse_bigint("-4611686018427387904"), span),
     OCAML_INT_MIN,
   )
   assert_eq(
-    checked_ocaml_int(BigInt::from_string("4611686018427387903"), span),
+    checked_ocaml_int(@string.parse_bigint("4611686018427387903"), span),
     OCAML_INT_MAX,
   )
   for text in ["-4611686018427387905", "4611686018427387904"] {
-    try checked_ocaml_int(BigInt::from_string(text), span) catch {
+    let value = @string.parse_bigint(text)
+    try checked_ocaml_int(value, span) catch {
       ParseError(diagnostic) => assert_true(diagnostic.kind is NumericOverflow)
     } noraise {
       _ => fail("expected NumericOverflow")
@@ -117,21 +118,23 @@ test "literal: OCaml int boundaries" {
 test "literal: Why3 line and compressed column boundaries" {
   let span = literal_test_span()
   assert_eq(
-    checked_directive_number(BigInt::from_string("4611686018427387903"), span),
+    checked_directive_number(@string.parse_bigint("4611686018427387903"), span),
     OCAML_INT_MAX,
   )
   for text in ["-1", "4611686018427387904"] {
-    try checked_directive_number(BigInt::from_string(text), span) catch {
+    let value = @string.parse_bigint(text)
+    try checked_directive_number(value, span) catch {
       ParseError(diagnostic) => assert_true(diagnostic.kind is NumericOverflow)
     } noraise {
       _ => fail("expected NumericOverflow")
     }
   }
   assert_eq(
-    checked_why3_line(BigInt::from_string("140737488355327"), span),
+    checked_why3_line(@string.parse_bigint("140737488355327"), span),
     WHY3_MAX_LINE,
   )
-  try checked_why3_line(BigInt::from_string("140737488355328"), span) catch {
+  let overflow_line = @string.parse_bigint("140737488355328")
+  try checked_why3_line(overflow_line, span) catch {
     ParseError(diagnostic) => assert_true(diagnostic.kind is NumericOverflow)
   } noraise {
     _ => fail("expected NumericOverflow")

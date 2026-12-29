@@ -2,34 +2,37 @@
 
 ///|
 /// The semantic kind addressed by a context-free snapshot key.
+#derive(Eq, Debug)
 pub(all) enum SnapshotSymbolKind {
   Type
   Logic
   Proposition
   Program
   Region
-} derive(Eq, Debug)
+}
 
 ///|
 /// A context-free key for one symbol in a frozen theory snapshot. Export and
 /// alias names are intentionally absent.
+#derive(Eq, Debug)
 struct SnapshotSymbolKey {
   theory_key : Bytes
   theory_item_ordinal : UInt32
   declaration_inner_ordinal : UInt32
   symbol_kind : SnapshotSymbolKind
   symbol_digest : Bytes
-} derive(Eq, Debug)
+}
 
 ///|
 /// Read-only projection used by snapshot loaders and canonical encoders.
+#derive(Eq, Debug)
 pub(all) struct SnapshotSymbolKeyView {
   theory_key : Bytes
   theory_item_ordinal : UInt32
   declaration_inner_ordinal : UInt32
   symbol_kind : SnapshotSymbolKind
   symbol_digest : Bytes
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn SnapshotSymbolKey::new(

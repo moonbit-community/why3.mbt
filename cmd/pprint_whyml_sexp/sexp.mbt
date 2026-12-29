@@ -5,10 +5,11 @@
 // Minimal Sexplib-compatible tree and Why3-compatible atom encoding for pprint_whyml_sexp.
 
 ///|
+#derive(Debug, Eq)
 priv enum Sexp {
   Atom(Bytes)
   List(Array[Sexp])
-} derive(Debug, Eq)
+}
 
 ///|
 fn sexp_atom(value : Bytes) -> Sexp {

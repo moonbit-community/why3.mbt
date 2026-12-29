@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/printer/smtv2"
 
 import {
@@ -15,9 +15,10 @@ pub fn normalize_smt_query(SmtQuery) -> NormalizedSmtTokens raise PrinterError
 pub fn print_task(SmtV26Query, @theory.Task) -> SmtQuery raise PrinterError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror PrinterError {
   PrinterError(PrinterDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn PrinterError::equal(Self, Self) -> Bool
 pub fn PrinterError::not_equal(Self, Self) -> Bool
 pub fn PrinterError::to_repr(Self) -> @debug.Repr
@@ -33,14 +34,16 @@ pub(all) struct PrintedIdentifier {
   origin : @identity.Origin
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) struct PrinterDiagnostic {
   kind : PrinterErrorKind
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn PrinterDiagnostic::equal(Self, Self) -> Bool
 pub fn PrinterDiagnostic::not_equal(Self, Self) -> Bool
 pub fn PrinterDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum PrinterErrorKind {
   ContextMismatch
   InvalidTask
@@ -54,7 +57,7 @@ pub(all) enum PrinterErrorKind {
   MissingBuiltinSyntax
   InvalidIdentifierOccurrence
   InvalidSmtToken
-} derive(Eq, @debug.Debug)
+}
 pub fn PrinterErrorKind::equal(Self, Self) -> Bool
 pub fn PrinterErrorKind::not_equal(Self, Self) -> Bool
 pub fn PrinterErrorKind::to_repr(Self) -> @debug.Repr
@@ -63,23 +66,25 @@ type SmtQuery
 pub fn SmtQuery::bytes(Self) -> BytesView
 pub fn SmtQuery::identifiers(Self) -> ArrayView[PrintedIdentifier]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SmtToken {
   kind : SmtTokenKind
   bytes : Bytes
   start : Int32
   end : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn SmtToken::equal(Self, Self) -> Bool
 pub fn SmtToken::not_equal(Self, Self) -> Bool
 pub fn SmtToken::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SmtTokenKind {
   LeftParenthesis
   RightParenthesis
   Atom
   QuotedSymbol
   StringLiteral
-} derive(Eq, @debug.Debug)
+}
 pub fn SmtTokenKind::equal(Self, Self) -> Bool
 pub fn SmtTokenKind::not_equal(Self, Self) -> Bool
 pub fn SmtTokenKind::to_repr(Self) -> @debug.Repr

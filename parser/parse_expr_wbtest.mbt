@@ -337,7 +337,7 @@ test "expression application and Pratt precedence match program operators" {
     logic.desc
     is Eor(
       { desc: Eand({ desc: Enot({ desc: Einfix(_, _, _), .. }), .. }, _), .. },
-      _
+      _,
     ),
   )
   let arithmetic = parse_expr_entry(b"a + b * c")
@@ -395,7 +395,7 @@ test "ordinary and parallel assignments lower all valid lvalue shapes" {
           field: None,
           ..
         },
-      ]
+      ],
     ),
   )
   let field = parse_expr_entry(b"x.f <- v")
@@ -408,7 +408,7 @@ test "ordinary and parallel assignments lower all valid lvalue shapes" {
           field: Some(Qident({ name: b"f", .. })),
           ..
         },
-      ]
+      ],
     ),
   )
   let prefix = parse_expr_entry(b"!x <- v")
@@ -424,7 +424,7 @@ test "ordinary and parallel assignments lower all valid lvalue shapes" {
   guard parallel.desc
     is Eattr(
       Text(b"a"),
-      { desc: Eattr(Text(b"b"), { desc: Eassign(items), .. }), .. }
+      { desc: Eattr(Text(b"b"), { desc: Eassign(items), .. }), .. },
     ) else {
     fail("expected hoisted parallel-assignment attrs")
   }
@@ -467,7 +467,7 @@ test "let modifiers, pattern lowering, partiality, and kind errors are exact" {
       false,
       RKnone,
       { desc: Efun(_, _, _, _, { partial: true, .. }, _), .. },
-      _
+      _,
     ),
   )
   assert_true(
@@ -502,11 +502,11 @@ test "local named, ref, recursive, anonymous, and val forms retain exact nodes" 
           { desc: Pwild, .. },
           MaskGhost,
           { postconditions: [_], .. },
-          { desc: Eoptexn(return_ident, MaskGhost, _), .. }
+          { desc: Eoptexn(return_ident, MaskGhost, _), .. },
         ),
         ..
       },
-      _
+      _,
     ) else {
     fail("expected named local function")
   }
@@ -521,7 +521,7 @@ test "local named, ref, recursive, anonymous, and val forms retain exact nodes" 
       _,
       _,
       { desc: Eapply({ desc: Eref, .. }, _), .. },
-      _
+      _,
     ) &&
     name == reference_attribute,
   )
@@ -536,7 +536,7 @@ test "local named, ref, recursive, anonymous, and val forms retain exact nodes" 
       { desc: Pwild, .. },
       MaskVisible,
       _,
-      { desc: Eoptexn({ name: b"'Return", .. }, MaskVisible, _), .. }
+      { desc: Eoptexn({ name: b"'Return", .. }, MaskVisible, _), .. },
     ),
   )
   let declared = parse_expr_entry(b"val f (x:t) : u ensures {p} in f")
@@ -561,7 +561,7 @@ test "local named, ref, recursive, anonymous, and val forms retain exact nodes" 
       _,
       _,
       { desc: Eany([], _, _, _, _, _), .. },
-      _
+      _,
     ) &&
     name == reference_attribute,
   )
@@ -577,7 +577,7 @@ test "any applies explicit returns, appends witnesses, and rejects restricted cl
       Some(_),
       { desc: Pwild, .. },
       MaskVisible,
-      specification
+      specification,
     ) else {
     fail("expected any expression")
   }
@@ -619,7 +619,7 @@ test "match, try, and local exceptions keep regular and exception branches separ
     is Ematch(
       _,
       [{ pattern: { desc: Papp(_, []), .. }, .. }],
-      [{ pattern: Some({ desc: Pvar({ name: b"y", .. }), .. }), .. }]
+      [{ pattern: Some({ desc: Pvar({ name: b"y", .. }), .. }), .. }],
     ),
   )
   let exception_only = parse_expr_entry(b"match x with exception E -> b end")
@@ -628,7 +628,7 @@ test "match, try, and local exceptions keep regular and exception branches separ
     is Ematch(
       _,
       [{ pattern: { desc: Pwild, .. }, body: { desc: Eabsurd, .. }, }],
-      [_]
+      [_],
     ),
   )
   let tried = parse_expr_entry(b"try x with | E -> a | F y -> b end")
@@ -656,10 +656,10 @@ test "while and counted for inject break/continue optional exceptions" {
           _,
           { terms: [invariant], },
           { items: [_], },
-          { desc: Eoptexn(continue_ident, MaskVisible, _), .. }
+          { desc: Eoptexn(continue_ident, MaskVisible, _), .. },
         ),
         ..
-      }
+      },
     ) else {
     fail("expected wrapped while")
   }
@@ -679,10 +679,10 @@ test "while and counted for inject break/continue optional exceptions" {
           _,
           _,
           _,
-          { desc: Eoptexn(_, _, { desc: Etuple([]), .. }), .. }
+          { desc: Eoptexn(_, _, { desc: Etuple([]), .. }), .. },
         ),
         ..
-      }
+      },
     ),
   )
   let annotated_empty = parse_expr_entry(b"while p do invariant {i} done")
@@ -690,7 +690,7 @@ test "while and counted for inject break/continue optional exceptions" {
     is Eoptexn(
       _,
       _,
-      { desc: Ewhile(_, _, _, { desc: Eoptexn(_, _, unit), .. }), .. }
+      { desc: Ewhile(_, _, _, { desc: Eoptexn(_, _, unit), .. }), .. },
     ) else {
     fail("expected annotated empty while")
   }
@@ -733,10 +733,10 @@ test "iterator for expands create, next, Done, loop annotations, and default ite
               pattern: None,
               body: { desc: Etuple([]), .. },
             },
-          ]
+          ],
         ),
         ..
-      }
+      },
     ) else {
     fail("expected iterator-for expansion")
   }

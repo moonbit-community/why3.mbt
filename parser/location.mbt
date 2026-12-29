@@ -6,19 +6,21 @@
 /// A logical source position paired with its absolute offset in the original
 /// byte input. Logical filenames may change across position directives while
 /// `byte_offset` remains monotonic within one parse.
+#derive(Debug, Eq)
 pub(all) struct SourcePos {
   filename : Bytes
   byte_offset : Int32
   line : Int64
   column : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 /// A half-open source range `[start, end)`.
+#derive(Debug, Eq)
 pub(all) struct Span {
   start : SourcePos
   end : SourcePos
-} derive(Debug, Eq)
+}
 
 ///|
 fn initial_source_pos(filename : BytesView) -> SourcePos {

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/core/identity"
 
 import {
@@ -8,9 +8,10 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ContextMismatch {
   ContextMismatch(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn ContextMismatch::equal(Self, Self) -> Bool
 pub fn ContextMismatch::not_equal(Self, Self) -> Bool
 pub fn ContextMismatch::to_repr(Self) -> @debug.Repr
@@ -21,6 +22,7 @@ pub fn CompilationContext::contains(Self, SemanticId) -> Bool
 pub fn CompilationContext::fresh_id(Self) -> SemanticId
 pub fn CompilationContext::new() -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum GeneratedStage {
   DriverUpdate
   CounterexamplesDependentIntros
@@ -45,13 +47,14 @@ pub(all) enum GeneratedStage {
   Guards
   EncodingSmtIfPoly
   Wp
-} derive(Eq, @debug.Debug)
+}
 pub fn GeneratedStage::canonical_name(Self) -> BytesView
 pub fn GeneratedStage::equal(Self, Self) -> Bool
 pub fn GeneratedStage::not_equal(Self, Self) -> Bool
 pub fn GeneratedStage::to_repr(Self) -> @debug.Repr
 
-type Origin derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Origin
 pub fn Origin::allows_generated_name_normalization(Self) -> Bool
 pub fn Origin::attributes(Self) -> ArrayView[Bytes]
 pub fn Origin::display_name(Self) -> BytesView
@@ -67,31 +70,35 @@ pub fn Origin::to_repr(Self) -> @debug.Repr
 pub fn Origin::user(BytesView, SourceSpan?, ArrayView[Bytes]) -> Self
 pub fn Origin::view(Self) -> OriginView
 
-type OriginKind derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type OriginKind
 pub fn OriginKind::equal(Self, Self) -> Bool
 pub fn OriginKind::not_equal(Self, Self) -> Bool
 pub fn OriginKind::to_repr(Self) -> @debug.Repr
 pub fn OriginKind::view(Self) -> OriginKindView
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OriginKindView {
   UserKind
   SnapshotKind
   GeneratedKind(GeneratedStage)
-} derive(Eq, @debug.Debug)
+}
 pub fn OriginKindView::equal(Self, Self) -> Bool
 pub fn OriginKindView::not_equal(Self, Self) -> Bool
 pub fn OriginKindView::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OriginView {
   UserOrigin(Bytes, SourceSpan?, ArrayView[Bytes])
   SnapshotOrigin(Bytes, SnapshotSymbolKey, ArrayView[Bytes])
   GeneratedOrigin(GeneratedStage, Bytes, SourceSpan?, ArrayView[Bytes])
-} derive(Eq, @debug.Debug)
+}
 pub fn OriginView::equal(Self, Self) -> Bool
 pub fn OriginView::not_equal(Self, Self) -> Bool
 pub fn OriginView::to_repr(Self) -> @debug.Repr
 
-type SemanticAttributes derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SemanticAttributes
 pub fn SemanticAttributes::contains(Self, BytesView) -> Bool
 pub fn SemanticAttributes::empty() -> Self
 pub fn SemanticAttributes::equal(Self, Self) -> Bool
@@ -111,7 +118,8 @@ pub fn SemanticId::same_context(Self, Self) -> Bool
 pub impl Eq for SemanticId
 pub impl Hash for SemanticId
 
-type SnapshotSymbolKey derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SnapshotSymbolKey
 pub fn SnapshotSymbolKey::equal(Self, Self) -> Bool
 pub fn SnapshotSymbolKey::hash(Self) -> Int32
 pub fn SnapshotSymbolKey::hash_combine(Self, Hasher) -> Unit
@@ -121,36 +129,40 @@ pub fn SnapshotSymbolKey::to_repr(Self) -> @debug.Repr
 pub fn SnapshotSymbolKey::view(Self) -> SnapshotSymbolKeyView
 pub impl Hash for SnapshotSymbolKey
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SnapshotSymbolKeyView {
   theory_key : Bytes
   theory_item_ordinal : UInt32
   declaration_inner_ordinal : UInt32
   symbol_kind : SnapshotSymbolKind
   symbol_digest : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn SnapshotSymbolKeyView::equal(Self, Self) -> Bool
 pub fn SnapshotSymbolKeyView::not_equal(Self, Self) -> Bool
 pub fn SnapshotSymbolKeyView::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SnapshotSymbolKind {
   Type
   Logic
   Proposition
   Program
   Region
-} derive(Eq, @debug.Debug)
+}
 pub fn SnapshotSymbolKind::canonical_name(Self) -> BytesView
 pub fn SnapshotSymbolKind::equal(Self, Self) -> Bool
 pub fn SnapshotSymbolKind::not_equal(Self, Self) -> Bool
 pub fn SnapshotSymbolKind::to_repr(Self) -> @debug.Repr
 
-type SourceSpan derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type SourceSpan
 pub fn SourceSpan::equal(Self, Self) -> Bool
 pub fn SourceSpan::new(BytesView, Int32, Int32, Int64, Int64, Int64, Int64) -> Self
 pub fn SourceSpan::not_equal(Self, Self) -> Bool
 pub fn SourceSpan::to_repr(Self) -> @debug.Repr
 pub fn SourceSpan::view(Self) -> SourceSpanView
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SourceSpanView {
   relative_path : Bytes
   start_byte : Int32
@@ -159,7 +171,7 @@ pub(all) struct SourceSpanView {
   start_column : Int64
   end_line : Int64
   end_column : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn SourceSpanView::equal(Self, Self) -> Bool
 pub fn SourceSpanView::not_equal(Self, Self) -> Bool
 pub fn SourceSpanView::to_repr(Self) -> @debug.Repr

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum TheoryErrorKind {
   DuplicateName
   AmbiguousName
@@ -13,19 +14,21 @@ pub(all) enum TheoryErrorKind {
   GoalNotLast
   MissingGoal
   MultipleGoals
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct TheoryDiagnostic {
   kind : TheoryErrorKind
   span : @identity.SourceSpan?
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror TheoryError {
   TheoryError(TheoryDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 fn[A] fail_theory(

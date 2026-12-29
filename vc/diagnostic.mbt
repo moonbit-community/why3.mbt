@@ -1,24 +1,27 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum VcErrorKind {
   ContextMismatch
   UnsupportedControlAttribute
   UnsupportedComputation
   InvariantFailure
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct VcDiagnostic {
   kind : VcErrorKind
   span : @identity.SourceSpan?
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror VcError {
   VcError(VcDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 fn[A] fail_vc(

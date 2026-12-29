@@ -6,7 +6,7 @@
 //
 // Or manually declare it in `import`, for example:
 // import {
-//   "moonbitlang/async@0.20.2",
+//   "moonbitlang/async@0.22.11",
 // }
 
 name = "moonbit-community/why3"
@@ -26,7 +26,7 @@ preferred_target = "wasm-gc"
 description = ""
 
 import {
-  "moonbitlang/async@0.20.2",
-  "moonbit-community/prettyprinter@0.4.11",
-  "moonbitlang/x@0.4.46",
+  "moonbitlang/async@0.22.11",
+  "moonbit-community/prettyprinter@0.4.12",
+  "moonbitlang/x@0.5.10",
 }

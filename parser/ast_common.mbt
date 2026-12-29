@@ -3,6 +3,7 @@
 // MoonBit translation and semantic modifications recorded on 2026-07-21.
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum BinaryLogicOp {
   DTand
   DTandAsym
@@ -12,69 +13,78 @@ pub(all) enum BinaryLogicOp {
   DTiff
   DTby
   DTso
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Quantifier {
   DTforall
   DTexists
   DTlambda
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum RoutineKind {
   RKnone
   RKlocal
   RKfunc
   RKpred
   RKlemma
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum AssertionKind {
   Assert
   Assume
   Check
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ForDirection {
   To
   DownTo
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Mask {
   MaskVisible
   MaskTuple(Array[Mask])
   MaskGhost
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum InductiveSign {
   Ind
   Coind
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum PropositionKind {
   Plemma
   Paxiom
   Pgoal
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum Visibility {
   Public
   Private
   Abstract
-} derive(Debug, Eq)
+}
 
 ///|
+#derive(Debug, Eq)
 pub(all) enum ModuleKind {
   Theory
   Module
-} derive(Debug, Eq)
+}
 
 ///|
 let reference_attribute : Bytes = b"mlw:reference_var"

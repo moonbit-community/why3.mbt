@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PrinterErrorKind {
   ContextMismatch
   InvalidTask
@@ -14,18 +15,20 @@ pub(all) enum PrinterErrorKind {
   MissingBuiltinSyntax
   InvalidIdentifierOccurrence
   InvalidSmtToken
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct PrinterDiagnostic {
   kind : PrinterErrorKind
   message : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror PrinterError {
   PrinterError(PrinterDiagnostic)
-} derive(Eq, Debug)
+}
 
 ///|
 fn[A] fail_printer(

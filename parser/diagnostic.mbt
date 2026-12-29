@@ -4,6 +4,7 @@
 
 ///|
 /// Stable classes for lexical, syntactic, and parsing-time semantic errors.
+#derive(Debug, Eq)
 pub(all) enum ParseErrorKind {
   InvalidUtf16
   IllegalCharacter
@@ -30,23 +31,25 @@ pub(all) enum ParseErrorKind {
   ReservedCoreIdentifier
   UnsupportedEpsilon
   NestedModule
-} derive(Debug, Eq)
+}
 
 ///|
 /// A public diagnostic that does not expose private lexer or parser types.
+#derive(Debug, Eq)
 pub(all) struct ParseDiagnostic {
   kind : ParseErrorKind
   span : Span
   actual : String?
   expected : Array[String]
   message : String
-} derive(Debug, Eq)
+}
 
 ///|
 /// The checked error raised by every public parser entry point.
+#derive(Debug, Eq)
 pub(all) suberror ParseError {
   ParseError(ParseDiagnostic)
-} derive(Debug, Eq)
+}
 
 ///|
 fn stable_expected(expected : Array[String]) -> Array[String] {

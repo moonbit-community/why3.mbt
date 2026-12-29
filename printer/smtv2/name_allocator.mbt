@@ -68,9 +68,9 @@ fn sanitize_identifier(name : BytesView) -> Bytes {
   if name.is_empty() {
     return b"zilch"
   }
-  let output = @buffer.Buffer(size_hint=name.length())
+  let output = @buffer.Buffer(capacity=name.length())
   for index, byte in name {
-    output.write_bytes(
+    output.write_bytesview(
       if index == 0 {
         encoded_identifier_head(byte)
       } else {
@@ -92,8 +92,8 @@ fn suffixed_name(name : BytesView, index : Int32) -> Bytes {
   if index <= 0 {
     return name.to_owned()
   }
-  let output = @buffer.Buffer(size_hint=name.length() + 8)
-  output.write_bytes(name)
+  let output = @buffer.Buffer(capacity=name.length() + 8)
+  output.write_bytesview(name)
   output.write_string_utf8(index.to_string())
   output.to_bytes()
 }

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/why3/elab"
 
 import {
@@ -21,9 +21,10 @@ pub fn elaborate_pure_file(@identity.CompilationContext, @environment.Environmen
 pub fn elaborate_pure_unit(@identity.CompilationContext, @environment.Environment, @parser.MlwModule) -> @theory.Theory raise ElabError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror ElabError {
   ElabError(ElabDiagnostic)
-} derive(Eq, @debug.Debug)
+}
 pub fn ElabError::equal(Self, Self) -> Bool
 pub fn ElabError::not_equal(Self, Self) -> Bool
 pub fn ElabError::to_repr(Self) -> @debug.Repr
@@ -43,6 +44,7 @@ pub fn DtyContext::new(@identity.CompilationContext) -> Self
 pub fn DtyContext::specialize(Self, @logic.Ty, Map[@logic.TyVarSymbol, Dty], @identity.SourceSpan?) -> Dty raise @logic.TypeError
 pub fn DtyContext::unify(Self, Dty, Dty, @identity.SourceSpan?) -> Unit raise @logic.TypeError
 
+#derive(Eq, @debug.Debug)
 pub(all) struct ElabDiagnostic {
   kind : ElabErrorKind
   stage : ElabStage
@@ -50,29 +52,31 @@ pub(all) struct ElabDiagnostic {
   actual_type : Bytes?
   expected_type : Bytes?
   message : String
-} derive(Eq, @debug.Debug)
+}
 pub fn ElabDiagnostic::equal(Self, Self) -> Bool
 pub fn ElabDiagnostic::not_equal(Self, Self) -> Bool
 pub fn ElabDiagnostic::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ElabErrorKind {
   Unsupported(UnsupportedFeature)
   TypeFailure(@logic.TypeErrorKind)
   TheoryFailure(@theory.TheoryErrorKind)
   EnvironmentFailure(@environment.EnvironmentErrorKind)
   ProgramFailure(@mlw.MlwErrorKind)
-} derive(Eq, @debug.Debug)
+}
 pub fn ElabErrorKind::equal(Self, Self) -> Bool
 pub fn ElabErrorKind::not_equal(Self, Self) -> Bool
 pub fn ElabErrorKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ElabStage {
   FeatureClassification
   DeclarationElaboration
   PureTyping
   ProgramTyping
   FileRegistration
-} derive(Eq, @debug.Debug)
+}
 pub fn ElabStage::equal(Self, Self) -> Bool
 pub fn ElabStage::not_equal(Self, Self) -> Bool
 pub fn ElabStage::to_repr(Self) -> @debug.Repr
@@ -92,6 +96,7 @@ pub(all) struct PureFileView {
   theories : ArrayView[@theory.Theory]
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum UnsupportedFeature {
   AbstractRoutineShape
   AlgebraicData
@@ -132,7 +137,7 @@ pub(all) enum UnsupportedFeature {
   TypePurification
   TypeVisibilityShape
   UserMeta
-} derive(Eq, @debug.Debug)
+}
 pub fn UnsupportedFeature::equal(Self, Self) -> Bool
 pub fn UnsupportedFeature::not_equal(Self, Self) -> Bool
 pub fn UnsupportedFeature::to_repr(Self) -> @debug.Repr

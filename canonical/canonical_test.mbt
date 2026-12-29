@@ -122,8 +122,8 @@ test "trusted Range and Float definitions have all-target canonical bytes" {
     context,
     b"range8",
     canonical_snapshot_origin(b"range8", b"why3.Range", 3U),
-    BigInt::from_string("-999999999999999999999999"),
-    BigInt::from_string("999999999999999999999999"),
+    @string.parse_bigint("-999999999999999999999999"),
+    @string.parse_bigint("999999999999999999999999"),
     None,
   )
   assert_eq(

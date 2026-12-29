@@ -24,9 +24,9 @@ fn bytes_have_prefix(value : BytesView, prefix : BytesView) -> Bool {
 
 ///|
 fn append_bytes(left : BytesView, right : BytesView) -> Bytes {
-  let buffer = @buffer.Buffer(size_hint=left.length() + right.length())
-  buffer.write_bytes(left)
-  buffer.write_bytes(right)
+  let buffer = @buffer.Buffer(capacity=left.length() + right.length())
+  buffer.write_bytesview(left)
+  buffer.write_bytesview(right)
   buffer.to_bytes()
 }
 

@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: LGPL-2.1-only WITH OCaml-LGPL-linking-exception
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum Quantifier {
   ForallQuantifier
   ExistsQuantifier
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum BinaryLogicOp {
   And
   Or
   Implies
   Iff
-} derive(Eq, Debug)
+}
 
 ///|
 struct TermBranch {

@@ -3,9 +3,10 @@
 ///|
 /// A deterministic set of semantic attributes represented by their original
 /// bytes. The stored order is byte-lexicographic and duplicate-free.
+#derive(Eq, Debug)
 struct SemanticAttributes {
   items : Array[Bytes]
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn SemanticAttributes::empty() -> SemanticAttributes {
