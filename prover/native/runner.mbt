@@ -99,6 +99,12 @@ async fn NativeRunner::run_without_deadline(
   let arguments = command_arguments(command)
   let environment = launcher_environment(self.executable.path(), arguments)
   let mut outcome : @prover.RawProcessOutcome? = None
+  let mut spawned : @process.Process? = None
+  defer (if spawned is Some(process) {
+    process.stdin.close()
+    process.stdout.close()
+    process.stderr.close()
+  })
   @async.with_task_group() <| group => {
     let process = @process.spawn(
       group,
@@ -119,9 +125,7 @@ async fn NativeRunner::run_without_deadline(
           message: "failed to spawn prover launcher: \{err}",
         })
     }
-    group.add_defer(() => process.stdin.close())
-    group.add_defer(() => process.stdout.close())
-    group.add_defer(() => process.stderr.close())
+    spawned = Some(process)
     let writer_task = group.spawn(() => write_query(process.stdin, query))
     let stdout_task = group.spawn(() => {
       bounded_capture(
