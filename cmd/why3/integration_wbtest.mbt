@@ -5,7 +5,7 @@ async test "CLI emits deterministic files" {
   let fixture = "tools/why3_reference/fixtures/solver-outcomes.mlw"
   let directory = "_build/why3_cli_integration_output"
   if @fs.exists(directory) {
-    @fs.rmdir(directory, recursive=true)
+    @fs.remove(directory, recursive=true)
   }
   let emit_code = run_cli([
     "why3mbt", "emit-smt", fixture, "-T", "SolverOutcomes", "-o", directory, "--json",
@@ -23,7 +23,7 @@ async test "CLI emits deterministic files" {
   } noraise {
     _ => fail("multiple SMT goals without -o must fail")
   }
-  @fs.rmdir(directory, recursive=true)
+  @fs.remove(directory, recursive=true)
 }
 
 ///|
@@ -60,7 +60,7 @@ async test "CLI refuses colliding multi-unit SMT filenames" {
   assert_eq(calls.length(), 2)
   let directory = "_build/why3_cli_collision_output"
   if @fs.exists(directory) {
-    @fs.rmdir(directory, recursive=true)
+    @fs.remove(directory, recursive=true)
   }
   try write_smt_files(calls, [0, 1], directory) catch {
     CliError(diagnostic) => assert_eq(diagnostic.kind, OutputError)
