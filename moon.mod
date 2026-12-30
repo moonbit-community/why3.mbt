@@ -26,7 +26,6 @@ preferred_target = "wasm-gc"
 description = ""
 
 import {
-  "moonbitlang/async@0.22.11",
   "moonbit-community/prettyprinter@0.4.12",
   "moonbitlang/x@0.5.10",
 }

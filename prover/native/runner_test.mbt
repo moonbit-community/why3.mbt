@@ -127,7 +127,7 @@ async fn test_parent_deadline() -> Unit {
 ///|
 async fn assert_descendant_reaped(pid_file : String) -> Unit {
   assert_true(@fs.exists(pid_file))
-  let descendant = @utf8.decode(@fs.read_file(pid_file).binary()) catch {
+  let descendant = @utf8.decode(@fs.read_binary(pid_file)) catch {
     _ => fail("descendant pid is not UTF-8")
   }
   let process_path = "/proc/" + descendant

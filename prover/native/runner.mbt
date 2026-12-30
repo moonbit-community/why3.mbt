@@ -84,7 +84,7 @@ async fn write_query(writer : @process.WriteToProcess, query : Bytes) -> Unit {
         kind: @prover.BrokenPipe,
         exit_code: None,
         signal: None,
-        message: "failed to write prover stdin: \{err}",
+        message: "failed to write prover stdin: \{@debug.to_string(err)}",
       })
   }
   writer.close()
@@ -98,12 +98,7 @@ async fn NativeRunner::run_without_deadline(
   let command = self.command.view()
   let arguments = command_arguments(command)
   let environment = launcher_environment(self.executable.path(), arguments)
-  let (process_stdin, stdin_writer) = @process.write_to_process()
-  let (stdout_reader, process_stdout) = @process.read_from_process()
-  let (stderr_reader, process_stderr) = @process.read_from_process()
-  defer stdin_writer.close()
-  defer stdout_reader.close()
-  defer stderr_reader.close()
+  let mut outcome : @prover.RawProcessOutcome? = None
   @async.with_task_group() <| group => {
     let process = @process.spawn(
       group,
@@ -111,9 +106,9 @@ async fn NativeRunner::run_without_deadline(
       self.launcher.arguments,
       extra_env=environment,
       inherit_env=false,
-      stdin=process_stdin,
-      stdout=process_stdout,
-      stderr=process_stderr,
+      stdin=FeedFromParent,
+      stdout=Collect,
+      stderr=Collect,
       cancel_handler=process_group_hard_cancel(),
     ) catch {
       err =>
@@ -124,17 +119,20 @@ async fn NativeRunner::run_without_deadline(
           message: "failed to spawn prover launcher: \{err}",
         })
     }
-    let writer_task = group.spawn(() => write_query(stdin_writer, query))
+    group.add_defer(() => process.stdin.close())
+    group.add_defer(() => process.stdout.close())
+    group.add_defer(() => process.stderr.close())
+    let writer_task = group.spawn(() => write_query(process.stdin, query))
     let stdout_task = group.spawn(() => {
       bounded_capture(
-        stdout_reader,
+        process.stdout,
         @prover.StandardOutput,
         command.stdout_limit_bytes,
       )
     })
     let stderr_task = group.spawn(() => {
       bounded_capture(
-        stderr_reader,
+        process.stderr,
         @prover.StandardError,
         command.stderr_limit_bytes,
       )
@@ -148,7 +146,17 @@ async fn NativeRunner::run_without_deadline(
     } else {
       @prover.Exited(exit_code)
     }
-    @prover.RawProcessOutcome::new(stdout, stderr, status)
+    outcome = Some(@prover.RawProcessOutcome::new(stdout, stderr, status))
+  }
+  match outcome {
+    Some(outcome) => outcome
+    None =>
+      raise @prover.ProcessError({
+        kind: @prover.SpawnFailed,
+        exit_code: None,
+        signal: None,
+        message: "prover task group finished without producing an outcome",
+      })
   }
 }
 

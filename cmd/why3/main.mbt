@@ -43,7 +43,7 @@ async fn run_check(
 ) -> Int32 {
   match options.output_mode {
     HumanOutput =>
-      @stdio.stdout.write(
+      @stdio.stdout.text.write(
         options.file +
         ": checked " +
         checked.typed_units().length().to_string() +
@@ -79,7 +79,7 @@ async fn run_check(
           if item is TheoryDecl(declaration) &&
             declaration.view() is Dprop(kind_, proposition, _) &&
             (kind_ == Plemma || kind_ == Pgoal) {
-            @stdio.stdout.write(
+            @stdio.stdout.text.write(
               "{\"schema\":1,\"stage\":\"check\",\"unit_kind\":\"" +
               kind +
               "\",\"unit_name_hex\":\"" +
@@ -112,14 +112,14 @@ async fn run_task(
     let info = infos[index].view()
     match options.output_mode {
       HumanOutput =>
-        @stdio.stdout.write(
+        @stdio.stdout.text.write(
           display_bytes(info.unit_name) +
           "." +
           display_bytes(info.goal.view().name) +
           ": task ready\n",
         )
       JsonOutput =>
-        @stdio.stdout.write(
+        @stdio.stdout.text.write(
           goal_json_prefix(info, "task") + ",\"status\":\"ready\"}\n",
         )
       CanonicalJsonOutput =>
@@ -168,7 +168,7 @@ async fn write_smt_files(
   for output in outputs {
     let index = output.0
     let call = calls[index]
-    @fs.write_file(
+    @fs.write_binary(
       directory + "/" + output.1,
       call.query().bytes(),
       create_mode=CreateOrTruncate,
@@ -205,7 +205,7 @@ async fn run_emit_smt(
         match options.output_directory {
           None => write_bytes_stdout(call.query().bytes())
           Some(_) =>
-            @stdio.stdout.write(
+            @stdio.stdout.text.write(
               display_bytes(info.unit_name) +
               "." +
               display_bytes(info.goal.view().name) +
@@ -213,7 +213,7 @@ async fn run_emit_smt(
             )
         }
       JsonOutput =>
-        @stdio.stdout.write(
+        @stdio.stdout.text.write(
           goal_json_prefix(info, "emit-smt") +
           ",\"smt_hex\":\"" +
           bytes_hex_string(call.query().bytes()) +
@@ -257,7 +257,7 @@ async fn run_prove(
     let info = call.goal_info().view()
     match options.output_mode {
       HumanOutput =>
-        @stdio.stdout.write(
+        @stdio.stdout.text.write(
           display_bytes(info.unit_name) +
           "." +
           display_bytes(info.goal.view().name) +
@@ -266,7 +266,7 @@ async fn run_prove(
           "\n",
         )
       JsonOutput =>
-        @stdio.stdout.write(
+        @stdio.stdout.text.write(
           goal_json_prefix(info, "prove") +
           ",\"result\":" +
           prover_result_json(result) +
@@ -293,7 +293,7 @@ async fn run_prove(
 ///|
 async fn run_cli(arguments : ArrayView[String]) -> Int32 {
   let options = parse_arguments(arguments)
-  let source = @fs.read_file(options.file).binary()
+  let source = @fs.read_binary(options.file)
   let fixture = @utf8.encode(options.file)
   let checked = @pipeline.check(source, filename=fixture)
   match options.command {
@@ -311,11 +311,11 @@ fn main {
     run_cli(@env.args())
   } catch {
     CliError(diagnostic) => {
-      @stdio.stderr.write("why3mbt: " + diagnostic.message + "\n")
+      @stdio.stderr.text.write("why3mbt: " + diagnostic.message + "\n")
       1
     }
     @prover.ConfigError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: ConfigError(" +
         @debug.to_string(diagnostic.kind) +
         "): " +
@@ -325,7 +325,7 @@ fn main {
       1
     }
     @parser.ParseError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: ParseError(" +
         @debug.to_string(diagnostic.kind) +
         "): " +
@@ -335,7 +335,7 @@ fn main {
       1
     }
     @elab.ElabError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: ElabError(" +
         @debug.to_string(diagnostic.stage) +
         "," +
@@ -347,7 +347,7 @@ fn main {
       1
     }
     @vc.VcError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: VcError(" +
         @debug.to_string(diagnostic.kind) +
         "): " +
@@ -357,7 +357,7 @@ fn main {
       1
     }
     @z3.BindError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: BindError(" +
         @debug.to_string(diagnostic.kind) +
         "): " +
@@ -367,7 +367,7 @@ fn main {
       1
     }
     @transform.TransformError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: TransformError(" +
         @debug.to_string(diagnostic.stage) +
         "," +
@@ -379,7 +379,7 @@ fn main {
       1
     }
     @smtv2.PrinterError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: PrinterError(" +
         @debug.to_string(diagnostic.kind) +
         "): " +
@@ -389,7 +389,7 @@ fn main {
       1
     }
     @prover.ProcessError(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: ProcessError(" +
         @debug.to_string(diagnostic.kind) +
         "): " +
@@ -399,7 +399,7 @@ fn main {
       1
     }
     @prover.MalformedProverOutput(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: MalformedProverOutput(" +
         @debug.to_string(diagnostic.kind) +
         "): " +
@@ -409,7 +409,7 @@ fn main {
       1
     }
     @prover.OutputLimitExceeded(diagnostic) => {
-      @stdio.stderr.write(
+      @stdio.stderr.text.write(
         "why3mbt: OutputLimitExceeded(" +
         @debug.to_string(diagnostic.stream) +
         "," +
@@ -419,7 +419,7 @@ fn main {
       1
     }
     err => {
-      @stdio.stderr.write("why3mbt: " + @debug.to_string(err) + "\n")
+      @stdio.stderr.text.write("why3mbt: " + @debug.to_string(err) + "\n")
       1
     }
   }

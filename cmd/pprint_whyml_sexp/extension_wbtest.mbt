@@ -2,7 +2,7 @@
 
 ///|
 async fn read_extension_fixture(path : String) -> @parser.MlwFile {
-  let source = @fs.read_file(path).binary() catch {
+  let source = @fs.read_binary(path) catch {
     _ => abort("cannot read extension fixture")
   }
   @parser.parse_mlw_file(source, filename=@utf8.encode(path)) catch {

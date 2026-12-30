@@ -19,7 +19,7 @@ async fn write_bytes_stdout(bytes : BytesView) -> Unit {
   let text = @utf8.decode(bytes) catch {
     _ => abort("CLI textual output is not UTF-8")
   }
-  @stdio.stdout.write(text)
+  @stdio.stdout.text.write(text)
 }
 
 ///|

@@ -5,7 +5,7 @@ extern "C" fn exit_process(code : Int32) -> Unit = "exit"
 
 ///|
 async fn fail_command(message : String) -> Unit {
-  @stdio.stderr.write("elab_canonical: " + message + "\n")
+  @stdio.stderr.text.write("elab_canonical: " + message + "\n")
   exit_process(1)
 }
 
@@ -23,7 +23,7 @@ async fn write_record(record : BytesView) -> Unit {
   let text = @utf8.decode(record) catch {
     _ => abort("portable canonical record is not valid UTF-8")
   }
-  @stdio.stdout.write(text)
+  @stdio.stdout.text.write(text)
 }
 
 ///|
@@ -66,7 +66,7 @@ async fn write_smt_query(
   ordinal : Int32,
   query : @smtv2.SmtQuery,
 ) -> Unit {
-  @stdio.stdout.write(
+  @stdio.stdout.text.write(
     "{\"unit_name_hex\":\"" +
     bytes_hex_string(unit_name) +
     "\",\"goal_name_hex\":\"" +
@@ -193,7 +193,7 @@ async fn write_diagnostic(diagnostic : @elab.ElabDiagnostic) -> Unit {
       view.end_column.to_string()
     }
   }
-  @stdio.stdout.write(
+  @stdio.stdout.text.write(
     "{\"accepted\":false,\"stage\":\"" +
     diagnostic_stage_name(diagnostic.stage) +
     "\",\"kind\":\"" +
@@ -304,7 +304,7 @@ fn main {
     fail_command("fixture must be a repository-relative POSIX path")
     return
   }
-  let source = @fs.read_file(fixture).binary() catch {
+  let source = @fs.read_binary(fixture) catch {
     _ => {
       fail_command("cannot read fixture")
       return
@@ -360,7 +360,7 @@ fn main {
     }
   }
   if stage == "diagnostic" {
-    @stdio.stdout.write("{\"accepted\":true}\n")
+    @stdio.stdout.text.write("{\"accepted\":true}\n")
     return
   }
   let profile = if stage_rank >= 0 {

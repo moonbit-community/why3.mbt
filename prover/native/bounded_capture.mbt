@@ -10,21 +10,14 @@ async fn bounded_capture(
   let mut captured = 0
   for ;; {
     let remaining = limit_bytes - captured
-    let requested = if remaining <= 0 {
-      1
-    } else if remaining < 65536 {
-      remaining + 1
-    } else {
-      65536
-    }
-    let chunk = reader.read_some(max_len=requested) catch {
+    let chunk = reader.read() catch {
       err if @async.is_being_cancelled() => raise err
       err =>
         raise @prover.ProcessError({
           kind: @prover.ReadFailed,
           exit_code: None,
           signal: None,
-          message: "failed to read prover output: \{err}",
+          message: "failed to read prover output: \{@debug.to_string(err)}",
         })
     }
     match chunk {

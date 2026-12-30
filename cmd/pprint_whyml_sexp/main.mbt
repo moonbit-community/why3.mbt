@@ -57,7 +57,7 @@ fn parse_error_kind_name(kind : @parser.ParseErrorKind) -> String {
 
 ///|
 async fn fail_pprinter(message : String) -> Unit {
-  @stdio.stderr.write("pprint_whyml_sexp: " + message + "\n")
+  @stdio.stderr.text.write("pprint_whyml_sexp: " + message + "\n")
   exit_process(1)
 }
 
@@ -93,7 +93,7 @@ fn main {
     fail_pprinter("fixture path is not valid UTF-16")
     return
   }
-  let source = @fs.read_file(path).binary() catch {
+  let source = @fs.read_binary(path) catch {
     _ => {
       fail_pprinter("cannot read fixture")
       return
@@ -106,5 +106,5 @@ fn main {
       return
     }
   }
-  @stdio.stdout.write(sexp_of_mlw_file(file).render())
+  @stdio.stdout.text.write(sexp_of_mlw_file(file).render())
 }
